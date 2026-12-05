@@ -3,32 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#21553d">
-<title>Study Lab · NIHONGO AURORA</title>
+<meta name="theme-color" content="#171426">
+<title>Luyện thi · NIHONGO AURORA</title>
 <link rel="stylesheet" href="./lab.css">
 </head>
 <body>
 <div class="topbar">
-  <a class="brand" href="./">← NIHONGO AURORA</a>
+  <a class="brand" href="./"><span class="brand-mark" lang="ja" aria-hidden="true">日</span> NIHONGO AURORA</a>
   <div class="track" role="group" aria-label="Kỳ thi">
     <button id="bjt" aria-pressed="true">BJT J2</button>
     <button id="n2" aria-pressed="false">JLPT N2</button>
   </div>
 </div>
 <header class="hero">
-  <div><h1 id="labTitle">Luyện BJT J2</h1><p id="labSubtitle">Tiếng Nhật công việc qua email, tài liệu kỹ thuật và hội thoại.</p></div>
+  <div><h1 id="labTitle">Luyện BJT J2</h1><p id="labSubtitle">Tiếng Nhật thương mại qua hội thoại, email và thông báo.</p></div>
   <div class="progress-box"><span>Lộ trình 90 ngày</span><progress id="progress" max="90" value="0" aria-label="Số ngày học đã hoàn thành"></progress><span id="days" role="status"></span></div>
 </header>
-<nav aria-label="Chọn hoạt động">
-  <button type="button" data-view="exam" aria-pressed="true">Luyện theo dạng</button>
+<nav class="dock" aria-label="Khu vực học">
+  <button type="button" data-view="exam" aria-pressed="true">Luyện đề</button>
   <button type="button" data-view="roadmap" aria-pressed="false">Lộ trình</button>
   <button type="button" data-view="review" aria-pressed="false">Ôn tập</button>
+  <button type="button" id="openLibrary" aria-haspopup="dialog">Kỹ năng</button>
 </nav>
+<dialog id="library" aria-labelledby="libraryTitle">
+  <form method="dialog"><button class="close-library" aria-label="Đóng menu">×</button></form>
+  <h2 id="libraryTitle">Chọn kỹ năng</h2>
+  <button data-jump="cards">Từ vựng và flashcard</button>
+  <button data-jump="grammar">Ngữ pháp và nội dung trọng điểm</button>
+  <button data-jump="exam">Luyện theo từng phần</button>
+  <button data-jump="listening">Nghe và chép chính tả</button>
+  <button data-jump="mini">Thi thử ngắn</button>
+  <button data-jump="speaking">Luyện nói</button>
+  <button data-jump="game">Trò chơi từ vựng</button>
+</dialog>
 <main>
 <section id="exam" class="panel">
   <div id="labMenu">
-    <h2>Luyện theo kỹ năng</h2>
+    <h2>Luyện theo từng phần</h2>
     <p class="muted" id="labIntro"></p>
+    <div id="labParts" class="controls" role="group" aria-label="Các phần luyện"></div>
     <div id="labGroups" class="grid"></div>
     <div class="controls">
       <button id="labMini" class="primary">Bài kiểm tra ngắn</button>
@@ -118,7 +131,7 @@
   <button id="advanceGame" hidden>Câu tiếp</button>
 </section>
 <section id="listening" class="panel">
-  <h2>Luyện nghe</h2>
+  <h2>Nghe và chép chính tả</h2>
   <p class="muted">Nghe bằng giọng đọc tiếng Nhật của thiết bị. Trả lời trước khi xem lời thoại.</p>
   <div class="controls">
     <select id="clip" aria-label="Chọn bài nghe"></select>
@@ -131,7 +144,20 @@
   <p id="listenQuestion"></p>
   <div id="listenChoices" class="choices"></div>
   <p id="listenFeedback" role="status"></p>
+  <label for="dictation">Gõ lại câu tiếng Nhật bạn nghe được</label>
+  <textarea id="dictation" rows="3" lang="ja"></textarea>
+  <button id="checkDictation">Đối chiếu</button>
+  <p id="dictationResult" role="status"></p>
   <details id="transcript"><summary>Xem lời thoại</summary><p id="transcriptText" class="japanese" lang="ja"></p></details>
+</section>
+<section id="speaking" class="panel">
+  <h2>Luyện nói</h2>
+  <p class="muted">Nghe câu mẫu, đọc lại thành tiếng rồi tự đối chiếu với câu mẫu.</p>
+  <select id="speakingItem" aria-label="Chọn câu mẫu"></select>
+  <p id="speakingMeaning"></p>
+  <button id="speakingPlay">Nghe mẫu</button>
+  <p id="speakingStatus" role="status"></p>
+  <details id="speakingModel"><summary>Xem câu mẫu</summary><p id="speakingText" lang="ja"></p></details>
 </section>
 <section class="panel">
   <h2>Nhạc học tập</h2>
@@ -142,81 +168,7 @@
 </main>
 <script src="./lab-questions.js"></script>
 <script id="aurora-study-lab">
-const data={bjt:[['承知しました','しょうちしました','Tôi đã hiểu (lịch sự)'],['恐れ入りますが','おそれいりますが','Xin lỗi làm phiền, nhưng…'],['お世話になっております','おせわになっております','Lời chào trong giao tiếp công việc'],['納期','のうき','Hạn giao hàng'],['見積書','みつもりしょ','Báo giá'],['差し支えない','さしつかえない','Không có trở ngại']],n2:[['に限らず','にかぎらず','Không chỉ giới hạn ở'],['にもかかわらず','にもかかわらず','Mặc dù'],['に伴って','にともなって','Cùng với sự thay đổi'],['一言','ひとこと','Một lời'],['見直す','みなおす','Xem xét lại'],['やむを得ない','やむをえない','Không còn cách nào khác']]};data.bjt.push(...[["ご確認ください","ごかくにんください","Xin hãy kiểm tra"],["折り返し","おりかえし","Liên lạc lại"],["議事録","ぎじろく","Biên bản cuộc họp"],["稟議","りんぎ","Trình duyệt nội bộ"],["至急","しきゅう","Khẩn cấp"],["延期","えんき","Hoãn lại"],["不具合","ふぐあい","Lỗi, trục trặc"],["手配","てはい","Thu xếp"],["進捗","しんちょく","Tiến độ"],["お伺いします","おうかがいします","Tôi sẽ đến hoặc hỏi (khiêm nhường)"],["申し訳ございません","もうしわけございません","Thành thật xin lỗi"],["検討いたします","けんとういたします","Tôi sẽ xem xét"]]);data.n2.push(...[["すでに","すでに","Đã, rồi"],["に応じて","におうじて","Tùy theo"],["に基づいて","にもとづいて","Dựa trên"],["に違いない","にちがいない","Chắc chắn là"],["わけではない","わけではない","Không hẳn là"],["かねない","かねない","Có nguy cơ"],["ものの","ものの","Tuy… nhưng"],["一方で","いっぽうで","Mặt khác"],["著しい","いちじるしい","Đáng kể"],["促す","うながす","Thúc đẩy"],["補う","おぎなう","Bổ sung, bù đắp"],["省く","はぶく","Lược bỏ"]]);const lessons={"bjt":[["Chào hỏi công sở","お世話になっております。","Cảm ơn quý công ty luôn hỗ trợ.","Dùng khi mở đầu email với đối tác."],["Xác nhận yêu cầu","承知しました。明日までに対応いたします。","Tôi đã hiểu. Tôi sẽ xử lý trước hoặc trong ngày mai.","承知しました lịch sự hơn わかりました."],["Nhờ kiểm tra","恐れ入りますが、資料をご確認ください。","Xin lỗi làm phiền, xin hãy kiểm tra tài liệu.","恐れ入りますが giúp lời yêu cầu mềm hơn."],["Báo tiến độ","現在、図面を確認しております。","Hiện tôi đang kiểm tra bản vẽ.","しております là cách nói khiêm nhường."],["Thương lượng thời hạn","納期を延ばしていただけないでしょうか。","Quý vị có thể gia hạn giao hàng được không?","いただけないでしょうか là mẫu nhờ vả lịch sự."],["Xin lỗi","ご迷惑をおかけして申し訳ございません。","Thành thật xin lỗi vì đã gây phiền hà.","Dùng khi nhận trách nhiệm về sự bất tiện."],["Họp","本日の議題についてご説明いたします。","Tôi xin trình bày về chủ đề họp hôm nay.","ご説明いたします là cách nói khiêm nhường."]],"n2":[["に限らず","学生に限らず、社会人も参加できます。","Không chỉ sinh viên, người đi làm cũng có thể tham gia.","N＋に限らず: không chỉ giới hạn ở N."],["にもかかわらず","雨にもかかわらず、試合は行われた。","Mặc dù trời mưa, trận đấu vẫn diễn ra.","Diễn tả kết quả trái với dự đoán."],["に伴って","人口の増加に伴って、交通量も増えた。","Cùng với dân số tăng, lưu lượng giao thông cũng tăng.","N＋に伴って: thay đổi kéo theo thay đổi khác."],["に応じて","能力に応じて仕事を任せる。","Giao việc tùy theo năng lực.","N＋に応じて: điều chỉnh theo điều kiện."],["わけではない","日本語が嫌いなわけではない。","Không phải là tôi ghét tiếng Nhật.","Phủ định một cách giải thích, không nhất thiết phủ định toàn bộ."],["かねない","このままでは事故が起こりかねない。","Cứ thế này có nguy cơ xảy ra tai nạn.","Vます bỏ ます＋かねない: nguy cơ tiêu cực."],["ものの","勉強したものの、まだ自信がない。","Tuy đã học nhưng vẫn chưa tự tin.","Thể thông thường＋ものの; diễn tả tương phản."]]};const newLessons = {
-  bjt: `Báo giá|見積書|みつもりしょ|Báo giá|送料を含めた見積書をお送りいただけますか。|Quý vị có thể gửi báo giá gồm phí vận chuyển không?|Nêu rõ điều kiện trước khi xin báo giá bằng ～を含めた.
-Gọi lại|折り返し|おりかえし|Liên lạc lại|担当者が戻り次第、折り返しお電話いたします。|Ngay khi người phụ trách quay lại, chúng tôi sẽ gọi lại.|Vます bỏ ます＋次第 diễn tả hành động sẽ làm ngay sau mốc đó.
-Đính kèm|添付|てんぷ|Đính kèm|修正した図面を添付いたしました。|Tôi đã đính kèm bản vẽ đã sửa.|Báo rõ loại tài liệu đính kèm. Câu này xác nhận thao tác đã xong.
-Xác định bản vẽ|改訂版|かいていばん|Bản sửa đổi|旧版は破棄し、改訂版をご使用ください。|Vui lòng bỏ bản cũ và dùng bản sửa đổi.|Xác định cả bản cần bỏ và bản cần dùng để tránh nhầm phiên bản.
-Phản hồi lỗi|不具合|ふぐあい|Lỗi, trục trặc|不具合の発生条件を確認しております。|Chúng tôi đang xác minh điều kiện phát sinh lỗi.|確認しております mô tả việc đang làm. 発生条件 là điều kiện xảy ra lỗi.
-Bàn giao|引き継ぎ|ひきつぎ|Bàn giao|後任への引き継ぎは金曜日に行います。|Việc bàn giao cho người kế nhiệm sẽ diễn ra vào thứ Sáu.|への chỉ đối tượng nhận bàn giao. 後任 là người tiếp quản.
-Chuyển máy|おつなぎする|おつなぎする|Chuyển máy|担当部署におつなぎいたします。|Tôi xin chuyển máy đến bộ phận phụ trách.|お＋động từ bỏ ます＋いたします dùng cho hành động của bên mình.
-Hỏi lịch|ご都合|ごつごう|Lịch thuận tiện|来週の水曜日はご都合いかがでしょうか。|Thứ Tư tuần sau quý vị có tiện không?|Gợi ý một mốc cụ thể trước khi hỏi ご都合いかがでしょうか.
-Đổi cách họp|切り替える|きりかえる|Chuyển sang|会議は対面からオンラインに切り替えます。|Cuộc họp sẽ chuyển từ trực tiếp sang trực tuyến.|AからBに cho biết thay đổi từ A sang B.
-Báo vắng|席を外す|せきをはずす|Tạm rời chỗ|田中はただいま席を外しております。|Anh Tanaka hiện đang tạm rời chỗ.|Khi nói với người ngoài về đồng nghiệp bên mình, gọi họ Tanaka mà không thêm さん.
-Xin duyệt|承認|しょうにん|Phê duyệt|発注前に部長の承認を得てください。|Hãy xin trưởng bộ phận phê duyệt trước khi đặt hàng.|承認を得る là nhận được phê duyệt.
-Dời lịch sớm|前倒し|まえだおし|Đẩy lịch lên sớm|検査を木曜日に前倒しできるか確認します。|Tôi sẽ kiểm tra xem có thể đẩy lịch kiểm tra lên thứ Năm không.|前倒し chỉ việc chuyển lên sớm. 延期 là lùi về sau.
-Thiếu hàng|欠品|けっぴん|Hết hàng|一部の商品が欠品しているため、分納をご提案します。|Do một số mặt hàng đang hết, chúng tôi đề xuất giao thành nhiều đợt.|分納 là giao từng phần. ため nêu lý do cho đề xuất.
-Điều kiện nghiệm thu|検収|けんしゅう|Nghiệm thu|検収が完了してから請求書を発行します。|Chúng tôi sẽ xuất hóa đơn sau khi nghiệm thu xong.|Vてから đặt mốc việc trước phải xong rồi mới làm việc sau.
-Giữ kín thông tin|社外秘|しゃがいひ|Thông tin nội bộ mật|この資料は社外秘ですので、外部への転送はお控えください。|Tài liệu này thuộc diện mật nội bộ, xin hạn chế chuyển tiếp ra ngoài.|お控えください là cách lịch sự để yêu cầu tránh một hành động.
-Chi phí phát sinh|追加費用|ついかひよう|Chi phí phát sinh|仕様を変更すると、追加費用が発生する場合があります。|Khi thay đổi thông số, có trường hợp phát sinh chi phí.|場合があります nêu khả năng xảy ra, chưa khẳng định khoản phí.
-Ghi quyết định|議事録|ぎじろく|Biên bản cuộc họp|決定事項を議事録に記載してください。|Hãy ghi các mục đã quyết định vào biên bản.|決定事項 là việc đã chốt. 検討事項 là việc còn xem xét.
-Kiểm soát tồn kho|棚卸し|たなおろし|Kiểm kê|棚卸しのため、午後の出荷は停止します。|Do kiểm kê, việc xuất hàng buổi chiều sẽ tạm dừng.|Phân biệt 出荷 (xuất hàng) với 入荷 (nhập hàng).
-Đề xuất phương án|代替案|だいたいあん|Phương án thay thế|予定どおり進められない場合に備え、代替案を用意します。|Tôi sẽ chuẩn bị phương án thay thế phòng khi không thể theo kế hoạch.|N／mệnh đề＋に備え diễn tả chuẩn bị đề phòng.
-Xin xác nhận lại|認識|にんしき|Cách hiểu|納品は月末という認識でよろしいでしょうか。|Tôi hiểu rằng sẽ giao hàng cuối tháng, như vậy có đúng không?|という認識でよろしいでしょうか dùng để kiểm tra cách hiểu của mình.
-Cam kết cập nhật|判明|はんめい|Trở nên rõ|原因が判明しましたら、改めてご報告いたします。|Khi xác định được nguyên nhân, tôi sẽ báo cáo lại.|改めて báo hiệu liên hệ lại sau, thường với thông tin đầy đủ hơn.
-Giới hạn phạm vi|対象外|たいしょうがい|Ngoài phạm vi áp dụng|消耗品は保証の対象外となります。|Vật tư tiêu hao nằm ngoài phạm vi bảo hành.|Nの対象外 chỉ đối tượng bị loại khỏi phạm vi của N.
-Chốt đầu việc|対応方針|たいおうほうしん|Định hướng xử lý|関係者と協議の上、対応方針を決定します。|Sau khi trao đổi với các bên liên quan, chúng tôi sẽ quyết định hướng xử lý.|N＋の上 hoặc Vた＋上で làm rõ bước cần thực hiện trước quyết định.`,
-  n2: `すでに|すでに|すでに|Đã, rồi|受付はすでに終了しています。|Việc tiếp nhận đã kết thúc rồi.|すでに nói một việc đã xảy ra trước mốc đang xét. もう còn dùng trong nhiều nghĩa hội thoại khác.
-一言|一言|ひとこと|Một lời|帰る前に一言声をかけてください。|Trước khi về hãy nói với tôi một tiếng nhé.|一言 thường chỉ một lời ngắn. Âm Hán Việt là nhất ngôn.
-に基づいて|に基づいて|にもとづいて|Dựa trên|調査結果に基づいて計画を見直した。|Chúng tôi xem lại kế hoạch dựa trên kết quả khảo sát.|N＋に基づいて chỉ căn cứ. N＋に応じて chỉ điều chỉnh tùy theo điều kiện.
-に違いない|に違いない|にちがいない|Chắc chắn là|この足跡は犬のものに違いない。|Dấu chân này chắc chắn là của chó.|Thể thông thường＋に違いない diễn tả suy đoán có độ tin tưởng cao. Danh từ nối trực tiếp.
-おそれがある|おそれがある|おそれがある|Có nguy cơ xảy ra|大雨で川が増水するおそれがあります。|Mưa lớn có nguy cơ làm nước sông dâng cao.|V từ điển／Nの＋おそれがある thường gặp trong cảnh báo trang trọng.
-一方で|一方で|いっぽうで|Mặt khác|この地域は便利な一方で、家賃が高い。|Khu này tiện lợi, mặt khác tiền thuê lại cao.|Trình bày hai mặt cùng tồn tại. Tính từ な giữ な trước 一方で.
-に先立って|に先立って|にさきだって|Trước khi, trước dịp|開店に先立って、関係者向けの説明会が開かれた。|Trước khi khai trương, một buổi giải thích cho người liên quan đã được tổ chức.|N sự kiện＋に先立って thường dùng cho bước chuẩn bị trước mốc chính.
-にわたって|にわたって|にわたって|Trải suốt, trên phạm vi|工事は三か月にわたって行われる。|Việc thi công sẽ diễn ra trong suốt ba tháng.|N chỉ thời gian hoặc phạm vi＋にわたって nhấn mạnh toàn khoảng.
-に沿って|に沿って|にそって|Theo, dọc theo|手順書に沿って作業を進めた。|Tôi tiến hành công việc theo hướng dẫn quy trình.|N＋に沿って chỉ đi theo đường đi, phương châm hoặc quy trình.
-を通じて|を通じて|をつうじて|Thông qua|研修を通じて、異なる部署の人と知り合った。|Thông qua khóa đào tạo, tôi làm quen với người ở các bộ phận khác.|N＋を通じて chỉ phương tiện. Với mốc thời gian, mẫu này có thể nghĩa là suốt thời gian đó.
-にしては|にしては|にしては|So với kỳ vọng về|初めてにしては、よくできています。|Với lần đầu thì làm tốt đấy.|So sánh với điều thường kỳ vọng ở trường hợp đó.
-どころか|どころか|どころか|Đâu chỉ, trái lại còn|休むどころか、昼ご飯を食べる時間さえなかった。|Đừng nói đến nghỉ, đến thời gian ăn trưa cũng chẳng có.|AどころかB nhấn mạnh B trái hoặc vượt xa mức A.
-ことから|ことから|ことから|Từ việc, vì|形が星に似ていることから、この名前が付けられた。|Tên này được đặt vì hình dạng giống ngôi sao.|Mệnh đề thể thông thường＋ことから đưa ra căn cứ của tên gọi hoặc suy luận.
-つつある|つつある|つつある|Đang dần|状況は改善しつつある。|Tình hình đang dần cải thiện.|Vます bỏ ます＋つつある mô tả quá trình thay đổi đang diễn ra.
-がち|がち|がち|Hay có xu hướng|忙しいと、朝食を抜きがちだ。|Khi bận, tôi hay bỏ bữa sáng.|Vます bỏ ます／N＋がち thường nói về xu hướng bất lợi.
-ざるを得ない|ざるを得ない|ざるをえない|Buộc phải|部品が足りず、作業を中断せざるを得なかった。|Do thiếu linh kiện, chúng tôi buộc phải dừng công việc.|Vない bỏ ない＋ざるを得ない. する chuyển thành せざるを得ない.
-わけにはいかない|わけにはいかない|わけにはいかない|Không thể làm vì hoàn cảnh|約束したので、今さら断るわけにはいかない。|Vì đã hứa, giờ tôi không thể từ chối được.|V từ điển＋わけにはいかない chỉ ràng buộc do trách nhiệm, đạo lý hoặc hoàn cảnh.
-上で|上で|うえで|Sau khi, trong việc|資料を確認した上で、お返事します。|Tôi sẽ trả lời sau khi xem tài liệu.|Vた＋上で là sau khi. V từ điển＋上で có thể nói điều cần thiết trong một hoạt động.
-に加えて|に加えて|にくわえて|Ngoài ra còn|風に加えて雨も強くなってきた。|Ngoài gió, mưa cũng bắt đầu mạnh hơn.|N＋に加えて thêm yếu tố cùng hướng vào thông tin trước.
-に反して|に反して|にはんして|Trái với|予想に反して、参加者が増えた。|Trái với dự đoán, số người tham gia tăng.|N＋に反して đối chiếu thực tế với dự kiến, ý muốn hoặc quy định.
-限り|限り|かぎり|Trong phạm vi, chừng nào|私が知る限り、予定に変更はありません。|Theo phạm vi tôi biết, lịch trình chưa có thay đổi.|V＋限り có thể giới hạn nguồn thông tin hoặc nêu điều kiện kéo dài tùy ngữ cảnh.
-をきっかけに|をきっかけに|をきっかけに|Nhân dịp, từ bước ngoặt|転職をきっかけに、資格の勉強を始めた。|Nhân dịp đổi việc, tôi bắt đầu học lấy chứng chỉ.|N＋をきっかけに chỉ sự kiện mở đầu một thay đổi.
-にすぎない|にすぎない|にすぎない|Chỉ là|この数字は推定値にすぎない。|Con số này chỉ là giá trị ước tính.|N／V thể thông thường＋にすぎない hạ thấp mức độ hoặc giới hạn phạm vi nhận định.`
-};
-
-const listening = {
-  bjt: [
-    ['出荷は金曜日の予定でしたが、部品の到着が遅れています。月曜日の午前中までに変更できますか。', 'Người nói muốn đổi lịch xuất hàng sang khi nào?', ['Sáng thứ Hai', 'Chiều thứ Sáu', 'Sáng thứ Sáu'], 'Lịch dự kiến là thứ Sáu. 月曜日の午前中までに là mốc mới được đề xuất.'],
-    ['担当の佐藤は席を外しております。戻り次第お電話しますので、お名前とご連絡先をお願いします。', 'Người gọi cần để lại gì?', ['Tên và thông tin liên lạc', 'Mã đơn hàng', 'Tên bộ phận và báo giá'], 'お名前とご連絡先 là tên và thông tin liên lạc.'],
-    ['修正後の図面を共有しました。古い版を印刷済みの方は、作業に入る前に差し替えてください。', 'Ai phải làm gì trước khi bắt đầu?', ['Ai đã in bản cũ phải thay bản', 'Ai đã in bản mới phải in lại', 'Tất cả phải sửa bản vẽ'], '差し替えてください yêu cầu thay thế bản đã in.'],
-    ['見積もりには本体価格と送料を記載しました。設置は別料金ですので、必要でしたらご連絡ください。', 'Báo giá hiện gồm khoản nào?', ['Giá thiết bị và phí vận chuyển', 'Phí lắp đặt và vận chuyển', 'Chỉ phí lắp đặt'], '本体価格と送料 đã ghi trên báo giá. 設置は別料金 nghĩa là lắp đặt tính riêng.'],
-    ['午後の打ち合わせは予定どおり三時からです。ただし会議室が使えないため、オンラインで行います。', 'Điều gì thay đổi?', ['Hình thức họp', 'Giờ bắt đầu', 'Cả giờ và ngày họp'], '予定どおり三時 giữ nguyên giờ. オンラインで行います đổi cách tổ chức.'],
-    ['検収は済んでいますが、請求書をまだ受け取っていません。今月中に処理したいので、先にPDFで送っていただけますか。', 'Người phụ trách nhờ làm gì?', ['Gửi hóa đơn PDF trước', 'Gửi bản nghiệm thu giấy', 'Dời thanh toán sang tháng sau'], '請求書 chưa nhận được, 先にPDFで là yêu cầu gửi PDF trước.']
-  ],
-  n2: [
-    ['図書館は改修工事のため来週から休館します。借りた本は入口横の返却箱に入れてください。', 'Trong thời gian đóng cửa, trả sách ở đâu?', ['Hộp trả sách cạnh lối vào', 'Quầy trong thư viện', 'Cạnh cổng sau'], '入口横の返却箱 là hộp trả sách cạnh lối vào.'],
-    ['明日の遠足は雨でも行います。ただし、出発時刻を一時間遅らせ、九時に集合してください。', 'Mọi người cần tập trung lúc nào?', ['9 giờ', '8 giờ', '10 giờ'], '九時に集合 là giờ tập trung được thông báo.'],
-    ['この申込書はオンラインでも提出できますが、写真だけは当日、受付に持ってきてください。', 'Khi tới quầy cần mang gì?', ['Ảnh', 'Đơn đã in', 'Cả đơn và ảnh'], '写真だけは tách riêng ảnh khỏi hồ sơ có thể nộp trực tuyến.'],
-    ['駅前の店は安い一方で、夕方になると品切れが多い。今日は昼休みのうちに買いに行こう。', 'Người nói định đi mua khi nào?', ['Trong giờ nghỉ trưa', 'Sau giờ làm', 'Tối nay'], '昼休みのうちに là trong khoảng nghỉ trưa.'],
-    ['講座は初心者に限らず、経験者も参加できます。道具を持っている方は持参してください。', 'Ai được tham gia khóa học?', ['Cả người mới và người đã có kinh nghiệm', 'Chỉ người mới', 'Chỉ người có dụng cụ'], 'に限らず mở rộng đối tượng từ người mới sang cả người có kinh nghiệm.'],
-    ['予想に反して予約が少なかったため、会場を小さい部屋に移します。開始時刻は変更しません。', 'Thay đổi nào được công bố?', ['Chuyển sang phòng nhỏ hơn', 'Bắt đầu muộn hơn', 'Hủy buổi gặp'], '小さい部屋に移します là chuyển địa điểm. 開始時刻は変更しません giữ nguyên giờ.']
-  ]
-};
-
-for (const track of Object.keys(newLessons)) {
-  for (const row of newLessons[track].split('\n')) {
-    const [title, term, reading, meaning, japanese, vietnamese, note] = row.split('|');
-    if (!data[track].some(card => card[0] === term)) data[track].push([term, reading, meaning]);
-    lessons[track].push([title, japanese, vietnamese, note]);
-  }
-}
+const {data, lessons, listening} = auroraCurriculum;
 
 const el = id => document.getElementById(id);
 const tracks = {bjt: 'BJT J2', n2: 'JLPT N2'};
@@ -260,7 +212,7 @@ function completedDays() {
 
 function renderDay() {
   const done = completedDays();
-  const [title, japanese, vietnamese, note] = lessons[mode][(day - 1) % 30];
+  const [title, japanese, vietnamese, note] = lessons[mode][(day - 1) % lessons[mode].length];
   el('heading').textContent = tracks[mode] + ' · 90 ngày';
   el('progress').value = done.size;
   el('days').textContent = done.size + '/90 ngày đã hoàn thành';
@@ -480,6 +432,8 @@ function speak(japanese, rate = 1, button = el('play'), status = el('audioStatus
 function renderListening() {
   haltAudio();
   const [transcript, question, options, note] = listening[mode][Number(el('clip').value)];
+  el('dictation').value = '';
+  el('dictationResult').textContent = '';
   el('listenQuestion').textContent = question;
   el('listenFeedback').textContent = '';
   el('transcript').open = false;
@@ -499,8 +453,10 @@ function switchMode(track) {
   for (const name of Object.keys(tracks)) el(name).setAttribute('aria-pressed', name === track);
   filter = 'all';
   cardIndex = 0;
-  el('clip').replaceChildren(...listening[mode].map((_, index) => new Option('Bài nghe ' + (index + 1), index)));
+  el('clip').replaceChildren(...listening[mode].map((_, index) => new Option(listening[mode][index][4], index)));
   renderListening();
+  el('speakingItem').replaceChildren(...lessons[mode].map(([title], index) => new Option(title, index)));
+  renderSpeaking();
   const done = completedDays();
   const next = Array.from({length: dayCount}, (_, index) => index + 1).find(value => !done.has(value));
   setDay(next ?? dayCount);
@@ -520,7 +476,7 @@ el('complete').onclick = () => {
     el('lessonDetails').open = detailsOpen;
   }
 };
-el('listenLesson').onclick = () => speak(lessons[mode][(day - 1) % 30][1], 1, el('listenLesson'));
+el('listenLesson').onclick = () => speak(lessons[mode][(day - 1) % lessons[mode].length][1], 1, el('listenLesson'));
 for (const track of Object.keys(tracks)) el(track).onclick = () => switchMode(track);
 for (const name of ['all', 'due', 'wrong']) el(name).onclick = () => {
   filter = name;
@@ -554,6 +510,27 @@ window.addEventListener('storage', event => {
   if (event.key === 'aurora-lab-days-v1-' + mode) renderDay();
   if (event.key === 'aurora-srs-' + mode) renderCards();
 });
+function renderSpeaking() {
+  haltAudio();
+  const [, text, meaning] = lessons[mode][Number(el('speakingItem').value)];
+  el('speakingMeaning').textContent = meaning;
+  el('speakingText').textContent = text;
+  el('speakingModel').open = false;
+  el('speakingStatus').textContent = '';
+}
+el('speakingItem').onchange = renderSpeaking;
+el('speakingPlay').onclick = () => speak(el('speakingText').textContent, .85, el('speakingPlay'), el('speakingStatus'));
+el('checkDictation').onclick = () => {
+  const normalize = text => text.normalize('NFKC').replace(/[\s。、！？・「」,.!?]/gu, '');
+  const attempt = normalize(el('dictation').value);
+  if (!attempt) {
+    el('dictationResult').textContent = 'Hãy nhập câu bạn nghe được.';
+    return;
+  }
+  const exact = attempt === normalize(el('transcriptText').textContent);
+  el('dictationResult').textContent = exact ? 'Khớp với lời thoại.' : 'Hãy đối chiếu từng cụm với lời thoại. Cùng một câu có thể viết bằng kanji hoặc kana.';
+  el('transcript').open = true;
+};
 switchMode(mode);
 </script>
 <script src="./lab-practice.js"></script>

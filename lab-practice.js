@@ -2,6 +2,7 @@ const labNavigation = ['exam', 'roadmap', 'review'];
 const labLetters = ['A', 'B', 'C', 'D'];
 const labNumbers = ['いち', 'に', 'さん', 'よん'];
 let labView = 'exam';
+let labPart = 0;
 let labRun;
 let labTimer;
 
@@ -51,10 +52,10 @@ function labDrawMenu() {
   const wrong = labWrong().length;
   el('labTitle').textContent = mode === 'bjt' ? 'Luyện BJT J2' : 'Luyện JLPT N2';
   el('labSubtitle').textContent = mode === 'bjt'
-    ? 'Tiếng Nhật công việc qua bản vẽ, email, lịch giao hàng và hội thoại.'
+    ? 'Tiếng Nhật thương mại qua hội thoại, email và thông báo.'
     : 'Đọc kỹ điều kiện, nhận ra hàm ý và luyện nghe có câu hỏi.';
   el('labIntro').textContent = mode === 'bjt'
-    ? 'Chọn một trong 9 dạng bài. Bạn sẽ gặp câu hỏi tiếng Nhật và xem giải thích tiếng Việt sau khi trả lời.'
+    ? 'Chọn phần cần luyện. Mỗi câu có giải thích tiếng Việt sau khi trả lời.'
     : 'Chọn từ vựng và ngữ pháp, đọc hiểu hoặc nghe hiểu. Mỗi câu có giải thích tiếng Việt.';
   el('labMini').textContent = mode === 'bjt' ? 'Kiểm tra nhanh · 9 câu / 12 phút' : 'Kiểm tra nhanh · 6 câu / 8 phút';
   el('labErrors').disabled = !wrong;
@@ -63,19 +64,36 @@ function labDrawMenu() {
   el('labHistory').textContent = covered + '/' + questions.length + ' câu đã luyện';
   const groups = el('labGroups');
   groups.replaceChildren();
-  for (const [title, types] of labGroups[mode]) {
-    const card = labMake('article', '', 'skill');
-    card.append(labMake('h3', title));
-    for (const [id, name] of types) {
-      const deck = questions.filter(question => question.category === id);
-      const count = deck.filter(question => history[question.id]?.attempts > 0).length;
-      const button = labMake('button', name);
-      button.append(labMake('small', count + '/' + deck.length + ' câu đã luyện'));
-      button.onclick = () => labStart(deck, name);
-      card.append(button);
-    }
-    groups.append(card);
+  const parts = el('labParts');
+  parts.replaceChildren();
+  const partNames = mode === 'bjt' ? ['Phần 1 · Nghe', 'Phần 2 · Nghe–đọc', 'Phần 3 · Đọc'] : labGroups[mode].map(([title]) => title);
+  for (const [index, name] of partNames.entries()) {
+    const tab = labMake('button', name);
+    tab.setAttribute('aria-pressed', index === labPart);
+    tab.onclick = () => {
+      labPart = index;
+      labDrawMenu();
+      parts.children[index].focus();
+    };
+    parts.append(tab);
   }
+  const [title, types] = labGroups[mode][labPart];
+  const card = labMake('article', '', 'skill');
+  card.append(labMake('h3', title));
+  for (const [id, name] of types) {
+    const deck = questions.filter(question => question.category === id);
+    const count = deck.filter(question => history[question.id]?.attempts > 0).length;
+    const button = labMake('button', name);
+    button.append(labMake('small', count + '/' + deck.length + ' câu đã luyện'));
+    const progress = document.createElement('progress');
+    progress.max = deck.length;
+    progress.value = count;
+    progress.setAttribute('aria-label', name);
+    button.append(progress);
+    button.onclick = () => labStart(deck, name);
+    card.append(button);
+  }
+  groups.append(card);
 }
 
 function labMenu() {
@@ -132,9 +150,10 @@ function labDrawQuestion() {
   el('labQuestionTitle').focus({preventScroll: true});
   el('labSource').textContent = item.document;
   el('labSource').hidden = !item.document;
-  el('labSource').lang = item.id.startsWith('bjt') && ['scene','context','document','combined'].includes(item.category) ? 'vi' : 'ja';
+  el('labSource').lang = item.category === 'scene' ? 'vi' : 'ja';
   el('labAudio').hidden = !audio;
   el('labPrompt').textContent = item.question;
+  el('labPrompt').lang = item.meaningOptions ? 'vi' : 'ja';
   el('labFeedback').hidden = true;
   el('labTranscriptBox').hidden = true;
   el('labTranscriptBox').open = false;
@@ -143,7 +162,7 @@ function labDrawQuestion() {
   labRun.options.forEach((answer, optionIndex) => {
     const letter = labLetters[optionIndex];
     const button = labMake('button', spokenOptions ? 'Phương án ' + (optionIndex + 1) : letter + ' · ' + answer);
-    if (!spokenOptions) button.lang = 'ja';
+    if (!spokenOptions) button.lang = item.meaningOptions ? 'vi' : 'ja';
     button.onclick = () => labAnswer(answer);
     el('labChoices').append(button);
   });
@@ -219,7 +238,7 @@ function labRecordAndFinish() {
       detail.append(hoisted);
     }
     const solutions = labMake('p', item.question + ' — ' + item.answers[0]);
-    solutions.lang = 'ja';
+    solutions.lang = item.meaningOptions ? 'vi' : 'ja';
     detail.append(solutions, labMake('p', 'Bạn chọn ' + answer + '. ' + item.explanation));
     row.append(detail);
     list.append(row);
@@ -234,6 +253,7 @@ function labMini() {
 
 for (const view of labNavigation) document.querySelector('[data-view="' + view + '"]').onclick = () => labShowView(view);
 for (const track of Object.keys(tracks)) el(track).addEventListener('click', () => {
+  labPart = 0;
   labMenu();
   labShowView('exam', false);
 });
@@ -253,6 +273,27 @@ el('dayDrill').onclick = () => {
   const variant = Math.floor((day - 1) / types.length) % questions.length;
   labStart([questions[variant]], 'Ngày ' + day + ' · ' + name);
 };
+el('openLibrary').onclick = () => el('library').showModal();
+for (const button of el('library').querySelectorAll('[data-jump]')) {
+  button.onclick = () => {
+    const target = button.dataset.jump;
+    el('library').close();
+    if (target === 'grammar') {
+      labShowView('roadmap', false);
+      setDay(1);
+      el('lessonDetails').open = true;
+      el('lessonDetails').scrollIntoView({block: 'center'});
+    } else if (target === 'mini') {
+      labMini();
+    } else if (target === 'exam') {
+      labMenu();
+      labShowView('exam');
+    } else {
+      labShowView('review', false);
+      el(target).scrollIntoView({block: 'start'});
+    }
+  };
+}
 const originalView = {roadmap: 'roadmap', cards: 'review', game: 'review', listening: 'review'};
 labShowView(originalView[location.hash.slice(1)] || 'exam', false);
 labMenu();

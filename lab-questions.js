@@ -11,42 +11,164 @@ const labGroups = {
   ]
 };
 
-// Bối cảnh và câu hỏi gốc. Mỗi dòng có bốn lựa chọn, đáp án đứng đầu và được xáo trộn khi làm bài.
-const labRows = {
-  bjt: `scene|Trao đổi tại bàn kiểm tra|Hai nhân viên nhìn bản vẽ cạnh một chi tiết kim loại. Một người đang đo chi tiết bằng thước cặp.||場面に合う説明はどれですか。|図面を見ながら部品の寸法を測っています。|納品書と箱の数を照合しています。|部品を組み立てて動作を確認しています。|傷のある箇所を写真に撮っています。|Thước cặp và bản vẽ là dấu hiệu của 寸法を測る, đo kích thước. 照合 là đối chiếu, còn 動作 là trạng thái vận hành.
-scene|Đón khách đến họp|Một nhân viên đứng cạnh thang máy, cầm bảng có tên công ty khách. Hai vị khách đến gần, nhìn vào bảng.||場面に合う説明はどれですか。|社員が来訪者を出迎えています。|社員が来訪者を見送っています。|来訪者が入館証を返却しています。|来訪者が荷物を預けています。|出迎える là ra đón khi khách đến. 見送る là tiễn khách lúc ra về.
-reply|Xin xác nhận lịch||取引先の方からです。「恐れ入りますが、納品日を一日早めていただくことは可能でしょうか。」|どの返答が最も適切ですか。|社内で調整できるか確認し、本日中にご連絡いたします。|承知しました。手配は確認せず、予定どおり進めます。|納品日を早めていただき、ありがとうございます。|日程の件でしたら、すでに納品しております。|Khách hỏi có thể giao sớm hay không. Câu đúng cam kết kiểm tra nội bộ và báo trong ngày, phù hợp khi chưa biết có đổi lịch được.
-reply|Gọi gặp người phụ trách||電話でお客様が「設計の森さんをお願いできますか」と言いました。森さんは会議中です。|どの返答が最も適切ですか。|森はただいま会議中です。戻り次第、折り返すよう申し伝えます。|森様は会議にいらっしゃいますので、お待ち申し上げます。|森にお伝えくださいますよう、お願いいたします。|会議が終わり次第、そちらから必ず電話してください。|Khi nói với khách về người trong công ty mình, dùng 森. 申し伝える là cách khiêm nhường khi nói sẽ chuyển lời.
-listen|Bản vẽ trước khi gia công||先ほど送った図面ですが、寸法の修正が一か所抜けていました。正しい版を午後一時までに送ります。材料の準備は進めて構いませんが、加工は改訂版の確認後に始めてください。|先に進めてもよい作業は何ですか。|材料を準備すること|旧版に従って加工すること|改訂版を送ること|寸法を修正すること|進めて構いません cho phép chuẩn bị vật liệu. 加工 phải đợi đến sau 改訂版の確認.
-listen|Chốt việc sau họp||皆さん、次回の会議は予定どおり木曜です。見積書の再提出は金曜までですが、部長の確認に半日かかります。修正案を担当している方は、水曜の正午までに私に送ってください。|修正案の担当者はいつまでに送りますか。|水曜の正午まで|木曜の会議まで|金曜の午前中まで|金曜の終業まで|Câu hỏi hỏi hạn gửi 修正案. 木曜 là lịch họp, 金曜 là hạn nộp lại báo giá.
-context|Cuộc gọi từ kho|Thông tin trên màn hình: 入庫 40箱・検品済み 35箱・出荷待ち 35箱|残りの五箱は外装が破れているため、検品が終わるまでは出荷に回さないでください。|担当者が伝えていることは何ですか。|未検品の五箱は出荷を保留すること|検品済みの三十五箱も返品すること|四十箱すべてを先に出荷すること|出荷先に外装の交換を依頼すること|40 trừ 35 còn 5 thùng. 出荷に回さない yêu cầu giữ lại, chưa đưa sang khâu xuất hàng.
-context|Thay đổi phòng họp|Lịch đã gửi: 14:00・第2会議室・来客3名|第二会議室の設備が故障しました。時間はそのままで、会場だけ第三会議室に変更します。来客には受付で新しい場所をご案内ください。|受付でするべきことは何ですか。|お客様を第三会議室に案内する|お客様に開始の延期を伝える|第二会議室で設備の修理を待つ|お客様に参加者数の変更を知らせる|時間はそのまま và 会場だけ xác định chỉ đổi địa điểm.
-document|Chọn lô giao hàng|Phương án giao hàng\nA｜火曜午前・20個\nB｜火曜午後・30個\nC｜水曜午前・50個\nD｜水曜午後・50個|火曜の午前中に、検査用として二十個だけ必要です。残りは水曜以降でも構いません。|先に手配するのはどれですか。|A|B|C|D|Điều kiện bắt buộc là 20 chiếc vào sáng thứ Ba. C và D đủ số lượng lớn hơn nhưng đến sau hạn cần mẫu.
-document|Đặt lịch kiểm tra|Khung giờ trống\nA｜月曜 10時・検査室1\nB｜月曜 15時・検査室2\nC｜火曜 10時・検査室1\nD｜火曜 15時・検査室2|検査室二には必要な測定器がありません。月曜は準備が間に合わないので、火曜にしてください。|どの枠を予約しますか。|C|A|B|D|Lọc theo hai điều kiện, thứ Ba và phòng 1. 準備が間に合わない nghĩa là không kịp chuẩn bị.
-combined|Lắp máy và chạy thử|Lịch\n月曜：搬入\n火曜：設置\n水曜：試運転\n木曜：引き渡し|搬入と設置は予定どおりです。ただし検査員が水曜に来られません。試運転は翌日にずらし、引き渡しはその次の日にしてください。|引き渡しはいつになりますか。|金曜|火曜|水曜|木曜|Chạy thử chuyển từ thứ Tư sang thứ Năm. その次の日 tính từ ngày chạy thử mới, nên bàn giao thứ Sáu.
-combined|Chọn người đi hiện trường|Lịch nhân sự\n林：午前のみ・資格あり\n井上：午後のみ・資格なし\n加藤：午後のみ・資格あり\n中村：終日・資格なし|現場の立ち入りは午後二時からです。今回は資格を持つ社員が必ず一人同行する必要があります。|同行者として条件を満たすのは誰ですか。|加藤|林|井上|中村|Cần có mặt buổi chiều và có chứng chỉ. 林 có chứng chỉ nhưng chỉ rảnh buổi sáng.
-grammar|Điều kiện trước khi đặt hàng|部長の承認を得た（　）、正式に発注します。||（　）に入る表現はどれですか。|上で|ところで|ばかりに|一方で|Vた＋上で nghĩa là thực hiện bước sau khi đã xong bước trước. 承認を得る là nhận phê duyệt.
-grammar|Xin phép kiểm tra|（　）、最新版をもう一度お送りいただけますか。||取引先への依頼に適切な表現はどれですか。|お手数をおかけしますが|お言葉に甘えまして|ご無沙汰しておりますので|お先に失礼いたしますが|お手数をおかけしますが mở lời khi nhờ người khác làm thêm một việc. お言葉に甘えて dùng khi nhận lời đề nghị giúp đỡ.
-expression|Phản hồi báo giá|ご提案の条件につきましては、現状のままではお受けいたしかねます。数量を見直していただけるようでしたら、改めて検討いたします。||相手の意向は何ですか。|今の条件は受けられないが、数量が変われば再検討する|数量を問わず今回の提案を受け入れる|すぐに発注するため見積書を待っている|今後は一切提案を受け付けない|いたしかねます là lời từ chối lịch sự. ようでしたら đặt điều kiện để xem xét lại.
-expression|Tạm dừng xử lý|こちらから改めてご案内するまで、申請の提出はお控えください。すでに提出された分については、個別にご連絡します。||未提出の人はどうすればよいですか。|案内があるまで提出を待つ|全員すぐに申し込む|申請書を削除して連絡する|提出済みの人と一緒に再提出する|お控えください yêu cầu tạm tránh một hành động. まで chỉ mốc phải đợi.
-reading|Thông báo kiểm tra bản sửa đổi|【設計部より】\n火曜から改訂版Bを使用してください。月曜までに加工を終えた部品は再加工せず、そのまま検査へ回してください。ただし、旧版で加工を開始し、月曜までに終わらなかったものは、加工を止めて設計部に連絡してください。||旧版で加工を始め、火曜になっても作業中の部品はどうしますか。|加工を中止し、設計部に連絡する|加工を続けてから検査に回す|改訂版を見て直ちに再加工する|加工済みの部品と一緒に廃棄する|Ngoại lệ bắt đầu bằng ただし. Trường hợp đã làm xong và đang dang dở được xử lý khác nhau.
-reading|Cuộc họp với nhà cung cấp|来週の訪問について、三名分の入館申請を受け付けました。身分証を受付にご提示ください。駐車場は工事中につき、車でお越しの場合は近隣の有料駐車場をご利用ください。資料は当日、お一人につき一部ずつお渡しします。||訪問者が事前に知っておくべきことは何ですか。|入館時に身分証を提示する必要がある|車で来れば構内に駐車できる|三人で資料一部を持参する|入館申請を当日にやり直す|ご提示ください yêu cầu xuất trình giấy tờ. につき trong 工事中につき nêu lý do, còn 一人につき nghĩa là mỗi người.`,
-  n2: `grammar|Điều kiện mang tính nguyên tắc|慣れていない作業だからといって、安全確認を省く（　）。||（　）に入る表現はどれですか。|わけにはいかない|に違いない|にすぎない|ところだった|Vる＋わけにはいかない diễn tả không thể làm vì trách nhiệm hoặc chuẩn mực. からといって nêu lý do bị bác bỏ.
-grammar|Kết quả chưa như mong đợi|新しい方法を試した（　）、作業時間はほとんど変わらなかった。||（　）に入る表現はどれですか。|ものの|ことから|に先立って|に応じて|Vた＋ものの nêu sự tương phản giữa hành động thử cách mới và kết quả.
-grammar|Xác định căn cứ|利用者への調査結果（　）、サービスの内容を見直すことにした。||（　）に入る表現はどれですか。|に基づいて|にわたって|を問わず|に反して|に基づいて nêu căn cứ ra quyết định. にわたって nói về phạm vi thời gian hoặc không gian.
-reading|Điều kiện đăng ký|市の講座は先着順です。ただし、前回と同じ内容を受講した方は、受付開始の一週間後から申し込めます。受付開始日は5月10日です。||前回、同じ内容を受講した人はいつから申し込めますか。|5月17日から|5月10日から|5月3日から|前回の受講者は申し込めない|ただし giới thiệu điều kiện riêng. Một tuần sau 10/5 là 17/5.
-reading|Đánh giá hiệu quả|この店では、売れ残りを減らすため、夕方の値引きを早めた。廃棄は減った一方で、通常価格で買う人も減った。店長は、値引き時刻だけでなく、陳列する商品の量も見直す必要があると考えている。||店長は何を考えていますか。|値引きの時刻に加え、並べる量も見直すべきだ|廃棄が減ったので対策を終えるべきだ|商品量を変えず、値引きをやめるべきだ|早い時間の値引きが売上を必ず増やす|だけでなく…も là bổ sung. Câu cuối cho biết quan điểm của người quản lý.
-reading|Khác nhau giữa hai thông báo|【図書室】返却期限を延ばすには、期限までに窓口へ連絡してください。ただし予約が入っている本は延長できません。返却のみの場合は、閉館後でも入口の箱が利用できます。||閉館後にできることは何ですか。|入口の箱に本を返す|窓口で延長を申し込む|予約のある本を延長する|箱を使って本を借りる|返却のみ tách riêng việc trả sách với thủ tục gia hạn, vốn cần liên hệ quầy.
-listen|Đổi giờ xuất phát||明日の見学会は九時に駅前で集合する予定でしたが、駅前の工事でバスが止められません。集合時刻は変えずに、市役所の正面玄関前に集まってください。|明日はどこに集合しますか。|市役所の正面玄関前|駅前のバス停|駅前の工事現場|見学先の正面玄関前|時刻は変えずに nghĩa là giữ nguyên giờ. Nơi tập trung mới được nói sau đó.
-listen|Thứ tự việc cần làm||コピー機の紙はもう補充しました。資料を印刷する前に、田中さんから届いた修正を反映してください。部数は前回と同じで構いません。|印刷の前に何をしますか。|修正内容を反映する|紙を補充する|印刷部数を変える|田中さんに完成版を渡す|もう補充しました báo việc đã xong. Vる前に chỉ yêu cầu phải áp dụng chỉnh sửa trước khi in.
-listen|Chọn dịch vụ||このプランなら月額料金は安いですが、途中で解約すると手数料がかかります。出張が終わる来月までしか使わないので、料金が少し高くても、いつでも解約できる方を選びます。|話し手が重視していることは何ですか。|自由に解約できること|月額料金が最も安いこと|来月から利用できること|出張先で申し込めること|少し高くても cho thấy người nói chấp nhận trả hơn để ưu tiên hủy linh hoạt.`
+// Mỗi tình huống có ba bài luyện với mục tiêu khác nhau.
+const businessCases = [
+  {
+    id: 'visitor', title: 'Đón đoàn khách',
+    scene: 'Nhân viên ở quầy lễ tân nhận danh thiếp bằng hai tay. Khách vừa tự giới thiệu.',
+    sceneOptions: ['受付で名刺を受け取っています。','出口で客を見送っています。','荷物の個数を数えています。','電話で予約を取り消しています。'],
+    request: '予定より早く着いたのですが、こちらで待っていてもよろしいでしょうか。',
+    replies: ['はい、こちらにお掛けになってお待ちください。','はい、私がそちらに伺ってもよろしいでしょうか。','では、先ほどの予約を取り消しておきました。','お待たせいたしました。私が受付に戻ってまいります。'],
+    audio: '応接室は十時まで使用中です。先にお客様を一階の待合スペースへご案内してください。部長には私から到着を知らせます。',
+    question: '聞き手はまず何をしますか。',
+    options: ['来客を待合スペースに案内する','部長に電話する','応接室の予約を変更する','十時まで受付で待つ'],
+    notes: ['受け取る là nhận. 見送る là tiễn khách.','こちらにお掛けになって mời khách ngồi một cách lịch sự.','先に chỉ việc cần làm trước. 私から cho biết người nói sẽ tự báo cho trưởng bộ phận.']
+  },
+  {
+    id: 'outage', title: 'Thông báo gián đoạn dịch vụ',
+    scene: 'Hai nhân viên nhìn một bảng thông báo dán cạnh máy bán vé. Một người chỉ vào giờ mở lại trên bảng.',
+    sceneOptions: ['案内に書かれた再開時刻を確認しています。','券売機で切符を払い戻しています。','新しい切符を印刷しています。','駅員に忘れ物を届けています。'],
+    request: 'オンラインで注文しようとするとエラーが出ます。電話でも注文できますか。',
+    replies: ['はい。ご希望の商品番号をお知らせいただけますか。','はい。商品の受け取りは明日までお控えください。','かしこまりました。注文の取り消しですね。','承知しました。オンラインでのご注文をお待ちしております。'],
+    audio: '受注システムの復旧は午後三時の見込みです。それまでは電話で注文を受け付け、内容を共有表に記録してください。復旧後、私がまとめて入力します。',
+    question: '復旧まで、担当者は何をしますか。',
+    options: ['電話注文を受け、共有表に記録する','復旧まで注文をすべて断る','注文を受けたらシステムに直接入力する','三時から電話注文を始める'],
+    notes: ['再開時刻 là thời điểm hoạt động trở lại.','Khách hỏi cách đặt qua điện thoại. Câu phù hợp xác nhận rồi xin mã sản phẩm.','それまで chỉ thời gian đến khi hệ thống phục hồi. 共有表 là bảng dùng chung.']
+  },
+  {
+    id: 'expense', title: 'Hoàn ứng chi phí',
+    scene: 'Một nhân viên xếp nhiều hóa đơn cạnh biểu mẫu và cộng số tiền bằng máy tính cầm tay.',
+    sceneOptions: ['領収書を見ながら支出を合計しています。','資料を人数分コピーしています。','会議室の空き状況を調べています。','商品の在庫を数えています。'],
+    request: '出張先のホテルの領収書をなくしてしまいました。どうすればいいでしょうか。',
+    replies: ['まずホテルに領収書を再発行できるかご確認ください。','領収書の金額をこちらで変更しておきます。','ホテルの予約を取り消しておきます。','精算が済んでから領収書をお受け取りください。'],
+    audio: '今月分の精算は金曜の正午が締め切りです。領収書がそろわない場合は、先に経理へ連絡し、そろった分だけ申請してください。',
+    question: '書類がそろわない人はまず何をしますか。',
+    options: ['経理に連絡する','金曜まで何もせず待つ','出張の予約を変更する','領収書の代わりに予定表を送る'],
+    notes: ['領収書 là chứng từ xác nhận đã nhận tiền.','再発行 là cấp lại. Hãy hỏi khách sạn có cấp lại được không.','先に経理へ連絡 là liên hệ kế toán trước. そろった分だけ là chỉ nộp phần đã đủ.']
+  },
+  {
+    id: 'training', title: 'Sắp xếp đào tạo nội bộ',
+    scene: 'Một nhóm nhỏ xem giảng viên thao tác trên màn hình. Một học viên giơ tay.',
+    sceneOptions: ['受講者が講師に質問しようとしています。','面接官が応募書類を返却しています。','来店客がレジで支払っています。','社員が備品を棚に並べています。'],
+    request: '研修当日は外出する予定です。別の日程に振り替えてもらえますか。',
+    replies: ['空きがある日程を確認して、候補をお送りします。','今日の外出を申請しておきました。','研修に申し込んでいただき、ありがとうございました。','空席があっても、出席した日程は変更できません。'],
+    audio: '午後の研修は講師の到着が遅れるため、開始を三十分繰り下げます。終了時刻は変えず、自己紹介を省略して時間を確保します。',
+    question: '研修の進め方はどう変わりますか。',
+    options: ['開始を遅らせ、自己紹介を省く','開始も終了も三十分遅らせる','講師の説明を中止する','開始時刻を変えず、休憩を省く'],
+    notes: ['質問しようとしています diễn tả sắp hoặc đang định đặt câu hỏi.','振り替える là đổi sang lịch khác. Trước tiên cần kiểm tra lịch còn trống.','繰り下げる là dời muộn hơn. 終了時刻は変えず cho biết giờ kết thúc giữ nguyên.']
+  }
+];
+
+const documentCases = [
+  ['support', 'Ca trực hỗ trợ', '窓口当番\n青木：9～12時\n小川：12～15時\n木村：15～18時', '小川さんが午後一時まで外出します。十二時から一時までの間は、青木さんが続けて窓口を担当してください。', '十二時半の担当者は誰ですか。', '青木さん|小川さん|木村さん|担当者はいない', 'Thông báo miệng thay một phần lịch gốc. Khoảng 12–13 giờ do Aoki trực.', '【窓口から】昼休み中も通常どおり受け付けますが、証明書の即日発行は午後一時からです。申請書のお預かりは可能です。', '十二時半にできることは何ですか。', '申請書を預ける|その場で証明書を受け取る|午後一時まで窓口に入れない|電話で証明書を発行してもらう', 'お預かりは可能です nói có thể nhận đơn. Việc cấp ngay chỉ bắt đầu lúc 13 giờ.'],
+  ['shipping', 'Chọn dịch vụ giao hàng', '配送方法\nA：水曜午前・常温\nB：水曜午後・冷蔵\nC：木曜午前・冷蔵\nD：木曜午後・冷凍', '商品は冷蔵便でお願いします。木曜の朝には使うので、水曜中に着くように手配してください。', 'どの配送方法が適切ですか。', 'B|A|C|D', '水曜中 và 冷蔵 là hai điều kiện cùng lúc. Phương án B đáp ứng cả hai.', '納品先の受け入れ時間は平日の午後のみです。ただし、事前に連絡をいただければ、水曜に限り午前中も受け入れます。', '水曜の午前中に届けるには何が必要ですか。', '事前に連絡する|当日、午後まで待つ|平日以外に変更する|午前中に連絡せず持ち込む', '水曜に限り giới hạn ngoại lệ vào thứ Tư. 事前に連絡 là điều kiện.'],
+  ['conference', 'Đăng ký hội thảo', '会場一覧\n梅：20席・マイクなし\n竹：35席・マイクあり\n松：50席・マイクなし\n桜：80席・マイクあり', '参加予定は三十名に増えました。質疑応答でマイクを使います。条件を満たす中で、最も小さい会場を予約してください。', 'どの会場を予約しますか。', '竹|梅|松|桜', 'Cần tối thiểu 30 ghế và có micro, sau đó chọn phòng nhỏ nhất đạt yêu cầu.', 'キャンセル待ちの方には、空席が出た時点で順に連絡します。連絡後、翌日正午までに回答がなければ、次の方にご案内します。', '案内を受けた人は何に注意すべきですか。', '翌日の正午までに回答する|空席が出る前に支払う|当日までに会場へ連絡する|次の人から案内が来るまで待つ', '翌日正午まで là hạn phản hồi. Qua hạn, suất được chuyển cho người kế tiếp.'],
+  ['repair', 'Lịch bảo trì', '作業予定\n月：点検\n火：部品交換\n水：動作確認\n木：利用再開', '部品の到着が水曜の朝になります。点検は予定どおり、交換と動作確認はそれぞれ一日ずつ後ろにずらします。再開は確認の翌日です。', '利用再開は何曜日ですか。', '金曜|火曜|水曜|木曜', 'Kiểm tra hoạt động chuyển từ thứ Tư sang thứ Năm. 再開は確認の翌日 nên mở lại thứ Sáu.', '作業中は入口側のエレベーターが停止します。搬入用エレベーターは係員が操作しますので、ご利用の際は受付にお声がけください。', '大きな荷物を運ぶ人はどうしますか。', '受付で係員に知らせる|入口側の機器を自分で動かす|作業が終わるまで外で待つ|搬入用の機器を無断で使う', '搬入用 vẫn dùng được với nhân viên vận hành. お声がけください là hãy báo cho quầy.']
+];
+
+const n2Cases = [
+  ['bike', 'Chỗ gửi xe đạp', '駅前の駐輪場は予約制になった。導入直後は混雑が減ったものの、予約したまま利用しない人が増え、実際には空きがあるのに利用できない状況が生じた。管理者は、利用直前まで予約を取り消せる仕組みを検討している。', '管理者が解決したい問題は何か。', '空いている場所を別の人が利用できないこと|予約をしない人が減っていること|管理者が混雑を確認できないこと|駅の利用者が駐輪場を知らないこと', '空きがあるのに cho biết điểm nghịch lý. Vấn đề là suất đã giữ nhưng bị bỏ trống.', '明日から駐輪場の入口が変わります。出口は今までと同じです。朝の混雑を避けるため、なるべく駅の南側からお越しください。', '何が変更されますか。', '入口の位置|出口の位置|利用料金|営業時間', '入口が変わります là thông tin chính. 南側から là gợi ý đường đi.'],
+  ['books', 'Thói quen đọc sách', '短い要約は本を選ぶ手掛かりになる。ただ、要約だけを読む習慣がつくと、筆者が結論に至るまでにどんな例を選び、何に反論したかが見えにくくなる。私が要約を使うのは、読み終わった後で自分の理解を確かめるときだ。', '筆者は要約を主に何に使っているか。', '読後に理解を確かめるため|本を読む時間をなくすため|筆者が選んだ例を探すため|反論を覚えずに済ませるため', 'Đọc câu cuối để phân biệt quan điểm của tác giả và công dụng chung ở đầu đoạn.', 'その本、店頭にはもうありません。注文すれば来週届きますが、お急ぎでしたら、駅前の支店に一冊だけ残っています。取り置きをお願いしましょうか。', '店員は何を提案していますか。', '支店に本を取り置いてもらうこと|店頭に届くまで待つこと|在庫を取り寄せて返品すること|注文済みの本を取り消すこと', '取り置き là giữ riêng hàng cho khách đến lấy.'],
+  ['garden', 'Vườn cộng đồng', '地域の共同菜園では、作物の持ち帰りを自由にしていたが、初めて参加する人は遠慮して、ほとんど持ち帰らなかった。そこで収穫物を人数分に小分けしたところ、新しい参加者も持ち帰るようになった。ルールを変えなくても、受け取りやすい形にすることはできる。', '小分けにした結果、どうなったか。', '新しい参加者も作物を持ち帰るようになった|作物を持ち帰ることが禁止された|参加者全員が栽培をやめた|新しい参加者だけが当番になった', 'したところ đánh dấu kết quả của việc thử chia phần.', '雨が強ければ作業は中止ですが、今日は午後から弱まる見込みです。午前の作業は取りやめ、午後二時に現地で始めます。長靴は各自で用意してください。', '今日の作業はどうなりますか。', '午後二時に現地で始まる|一日中中止になる|午前中だけ行われる|長靴が届いてから始まる', '取りやめ áp dụng riêng buổi sáng. Buổi chiều bắt đầu lúc 14 giờ.'],
+  ['remote', 'Học từ xa', 'オンライン講座では、録画で復習できるようにした結果、欠席は増えたが、課題の提出率は高くなった。講師は出席率だけで学習状況を判断せず、受講者がどのように教材を使っているかも見る必要があると考えている。', '講師の考えに合うのはどれか。', '出席以外の学び方にも目を向けるべきだ|録画は課題の妨げになるので削除すべきだ|出席率だけで成果を評価すべきだ|欠席した人の課題は受け取らない方がよい', 'だけで…判断せず và も見る cho biết cần xem thêm cách học.', '昨日の動画は前半だけ音声が入っていないことが分かりました。後半はそのまま使えます。前半の代わりに資料の三ページまでを読んでおいてください。', '授業までに何をすればよいですか。', '資料の三ページまで読む|後半の動画の音声を直す|資料を全部印刷する|動画を最初から撮り直す', '前半の代わりに nêu việc thay thế đoạn đầu của video.']
+];
+
+const studyNotes = {
+  bjt: `Tiếp nhận đơn|承る|うけたまわる|Tiếp nhận một cách khiêm nhường|ご注文を承りました。|Chúng tôi đã tiếp nhận đơn hàng.|Trong dịch vụ, 承る dùng cho hành động tiếp nhận của phía mình.
+Xin khách chờ|お掛けになる|おかけになる|Ngồi (tôn kính)|こちらにお掛けになってお待ちください。|Xin mời ngồi chờ ở đây.|お＋gốc Vます＋になる nâng hành động của khách.
+Khôi phục dịch vụ|復旧|ふっきゅう|Khôi phục hoạt động|復旧の見込みが立ち次第、お知らせします。|Chúng tôi sẽ báo ngay khi có dự kiến khôi phục.|Vます bỏ ます＋次第. 見込み là dự kiến, chưa chắc chắn.
+Đặt lại lịch|振り替える|ふりかえる|Chuyển sang suất khác|受講日を翌週に振り替えていただけますか。|Quý vị có thể chuyển ngày học của tôi sang tuần tới không?|Dùng cho việc chuyển một suất đã có sang thời điểm khác.
+Cấp lại chứng từ|再発行|さいはっこう|Cấp lại|領収書の再発行をお願いできますか。|Tôi có thể nhờ cấp lại biên lai được không?|領収書 xác nhận đã nhận tiền. 請求書 yêu cầu thanh toán.
+Nêu giới hạn|〜に限り|にかぎり|Chỉ riêng trong phạm vi|水曜日に限り、午前中の搬入も可能です。|Riêng thứ Tư, có thể chuyển hàng vào cả buổi sáng.|N＋に限り giới hạn ngoại lệ trong thông báo.
+Xin thông tin|お知らせいただけますか|おしらせいただけますか|Quý vị có thể cho biết được không?|差し支えなければ、ご連絡先をお知らせいただけますか。|Nếu tiện, quý vị có thể cho tôi biết thông tin liên hệ được không?|差し支えなければ làm mềm lời hỏi khi thông tin có thể riêng tư.
+Hẹn thông báo|追って|おって|Sau đó, trong một thông báo tiếp theo|詳細は追ってメールにてご案内します。|Chúng tôi sẽ gửi chi tiết qua email sau.|にて chỉ phương tiện trong văn phong trang trọng.
+Báo thời hạn|締め切り|しめきり|Hạn chót|申請の締め切りは正午です。|Hạn chót nộp đơn là chính ngọ.|Phân biệt 締め切り của thủ tục với 納期 của giao hàng.
+Phản hồi yêu cầu|あいにく|あいにく|Tiếc là, không may|あいにく、午後の枠はすべて埋まっております。|Tiếc là tất cả khung giờ buổi chiều đã kín.|Thường mở đầu khi báo tin bất tiện cho khách.
+Vắng mặt|不在|ふざい|Vắng mặt|担当者が不在のため、代理でご連絡しました。|Tôi liên lạc thay vì người phụ trách vắng mặt.|代理で là thay mặt. ため nêu nguyên nhân.
+Tạm hoãn|見送る|みおくる|Hoãn hoặc bỏ qua một đề xuất|今回は新規契約を見送る方針です。|Lần này, chúng tôi dự định chưa ký hợp đồng mới.|Khi chủ ngữ bàn chính sách và đối tượng là 契約, nghĩa là chưa tiến hành.
+Thỏa thuận|取り決め|とりきめ|Điều đã thỏa thuận|取り決めに従い、月末までに報告書を提出してください。|Vui lòng nộp báo cáo trước cuối tháng theo thỏa thuận.|N＋に従い diễn tả tuân theo căn cứ hoặc quy định.
+Phát sinh chi phí|別途|べっと|Riêng, tách riêng|送料は別途申し受けます。|Chúng tôi thu phí vận chuyển riêng.|申し受けます là lối trang trọng dùng khi thu một khoản tiền.
+Báo hủy|やむを得ず|やむをえず|Bất đắc dĩ|設備の故障により、やむを得ず受付を中止します。|Do thiết bị hỏng, chúng tôi buộc phải dừng tiếp nhận.|により chỉ nguyên nhân trong thông báo.
+Khi bắt đầu thủ tục|〜にあたり|にあたり|Nhân dịp bắt đầu việc quan trọng|ご契約にあたり、本人確認書類をご用意ください。|Khi ký hợp đồng, vui lòng chuẩn bị giấy tờ xác minh danh tính.|N hoặc Vる＋にあたり, trang trọng hơn とき.`,
+  n2: `Kết quả tương phản|〜ものの|ものの|Tuy… nhưng|資料を集めたものの、結論は出なかった。|Tuy đã thu thập tài liệu, tôi vẫn chưa rút ra kết luận.|V thể thường＋ものの. Nêu kết quả trái kỳ vọng.
+Giả định nhượng bộ|〜にしても|にしても|Ngay cả nếu|参加するにしても、今すぐ返事はできない。|Ngay cả nếu tham gia, tôi cũng chưa thể trả lời ngay.|V thể thường＋にしても. Đưa giả định rồi nêu điều vẫn đúng.
+Bất chấp|〜を問わず|をとわず|Không phân biệt|経験の有無を問わず応募できます。|Có thể ứng tuyển dù có kinh nghiệm hay không.|N＋を問わず. Hữu ích khi điều kiện không phụ thuộc một tiêu chí.
+Vì lý do|〜ことから|ことから|Từ thực tế… nên|水が豊富なことから、この地域では農業が盛んだ。|Vì nguồn nước dồi dào nên vùng này phát triển nông nghiệp.|Dùng sự kiện làm căn cứ cho kết luận, tên gọi hoặc hành động.
+Nhất quyết tránh|〜まい|まい|Quyết không, có lẽ không|同じ失敗は二度と繰り返すまいと決めた。|Tôi quyết không lặp lại sai lầm ấy lần nữa.|Vる＋まい. Trong mẫu まいと決めた, đây là ý chí phủ định.
+Bắt buộc do hoàn cảnh|〜ざるを得ない|ざるをえない|Đành phải|大雪で、出発を延期せざるを得なかった。|Vì tuyết lớn, chúng tôi đành phải hoãn khởi hành.|Vない bỏ ない＋ざるを得ない. する chuyển thành せざるを得ない.
+Phạm vi thời gian|〜にわたって|にわたって|Suốt, trải khắp|調査は半年にわたって行われた。|Cuộc khảo sát diễn ra suốt nửa năm.|N＋にわたって nhấn mạnh quãng thời gian hoặc phạm vi.
+Hệ quả thay đổi|〜につれて|につれて|Càng… càng, theo đà|日が暮れるにつれて、風が強くなった。|Trời càng tối thì gió càng mạnh.|Vる＋につれて. Hai diễn biến thay đổi cùng chiều hoặc song song.
+Giới hạn đánh giá|〜にすぎない|にすぎない|Chỉ là|これは一つの仮説にすぎない。|Đây chỉ là một giả thuyết.|N＋にすぎない hạ mức đánh giá hoặc khẳng định.
+Do sơ suất|うっかり|うっかり|Lỡ, sơ ý|うっかり鍵を家に置いてきた。|Tôi sơ ý để quên chìa khóa ở nhà.|Thường dùng cho lỗi vô ý. わざと chỉ việc cố ý.
+Làm rõ|明らかにする|あきらかにする|Làm sáng tỏ|調査で事故の原因を明らかにした。|Cuộc điều tra đã làm rõ nguyên nhân tai nạn.|明らかになる là tự trở nên rõ ràng. にする chỉ tác động chủ động.
+Tần suất giảm|めったに|めったに|Hiếm khi|この時間にはめったに電話がかかってこない。|Hiếm khi có điện thoại gọi đến vào giờ này.|めったに thường đi với phủ định.
+Bỏ qua khác biệt|〜はともかく|はともかく|Tạm gác… sang một bên|値段はともかく、この機種は操作しやすい。|Tạm gác giá cả, mẫu máy này dễ thao tác.|N＋はともかく gác tiêu chí A để nói tiêu chí B.
+Khả năng xảy ra|〜おそれがある|おそれがある|Có nguy cơ|強風で電車が止まるおそれがある。|Có nguy cơ tàu ngừng chạy vì gió mạnh.|Vる hoặc Nの＋おそれがある, thường gặp trong thông báo.
+Nêu ngoại lệ|〜を除いて|をのぞいて|Trừ ra|日曜日を除いて、毎日営業しています。|Chúng tôi mở cửa mỗi ngày trừ Chủ nhật.|N＋を除いて chỉ phần loại khỏi phạm vi.
+Điều kiện cần|〜ないことには|ないことには|Nếu chưa… thì chưa thể|実物を見ないことには判断できない。|Nếu chưa xem tận mắt thì chưa thể đánh giá.|Vない＋ことには. Vế sau thường phủ định hoặc nêu điều chưa xác định.`
 };
 
-const labBank = Object.fromEntries(Object.entries(labRows).map(([track, rows]) => [
-  track,
-  rows.split(/\n(?=[a-z]+\|)/).map((row, index) => {
-    const [category, title, document, audio, question, ...answers] = row.split('|');
+const auroraCurriculum = {data: {}, lessons: {}, listening: {}};
+const labBank = {bjt: [], n2: []};
+
+function addLabQuestion(track, id, category, title, document, audio, question, options, explanation) {
+  const answers = typeof options === 'string' ? options.split('|') : options;
+  labBank[track].push({id: track + '-renewal-' + id, category, title, document, audio, question, answers, explanation, meaningOptions: id.startsWith('meaning-')});
+}
+
+for (const {id, title, scene, sceneOptions, request, replies, audio, question, options, notes} of businessCases) {
+  addLabQuestion('bjt', id + '-scene', 'scene', title, scene, '', '場面に合う説明はどれですか。', sceneOptions, notes[0]);
+  addLabQuestion('bjt', id + '-reply', 'reply', title, '', request, 'どう答えるのが適切ですか。', replies, notes[1]);
+  addLabQuestion('bjt', id + '-listen', 'listen', title, '', audio, question, options, notes[2]);
+}
+for (const [index, row] of documentCases.entries()) {
+  const [id, title, document, audio, question, options, note, reading, readingQuestion, readingOptions, readingNote] = row;
+  const category = ['context', 'document', 'document', 'combined'][index];
+  addLabQuestion('bjt', id + '-listen', category, title, document, audio, question, options, note);
+  addLabQuestion('bjt', id + '-read', index % 2 ? 'expression' : 'reading', title, reading, '', readingQuestion, readingOptions, readingNote);
+}
+for (const [id, title, reading, readingQuestion, readingOptions, readingNote, audio, audioQuestion, audioOptions, audioNote] of n2Cases) {
+  addLabQuestion('n2', id + '-read', 'reading', title, reading, '', readingQuestion, readingOptions, readingNote);
+  addLabQuestion('n2', id + '-listen', 'listen', title, '', audio, audioQuestion, audioOptions, audioNote);
+}
+for (const [track, content] of Object.entries(studyNotes)) {
+  const rows = content.split('\n').map(line => line.split('|'));
+  auroraCurriculum.data[track] = rows.map(([, term, kana, meaning]) => [term, kana, meaning]);
+  auroraCurriculum.lessons[track] = rows.map(([title, , , , example, translation, note]) => [title, example, translation, note]);
+  for (const [index, [title, term, , meaning, example, translation, note]] of rows.entries()) {
+    const distractors = [1, 5, 11].map(offset => rows[(index + offset) % rows.length][3]);
+    addLabQuestion(track, 'meaning-' + (index + 1), 'grammar', title, example, '',
+      '«' + term + '» diễn đạt ý gì trong câu này?', [meaning, ...distractors], translation + ' ' + note);
+  }
+  auroraCurriculum.listening[track] = labBank[track]
+    .filter(item => item.audio && item.category === 'listen')
+    .map(({audio, question, answers, explanation, title}) => [audio, question, answers, explanation, title]);
+}
+
+const clozeNotes = {
+  bjt: `Thông báo khi có kết quả|確認が取れ（　）、折り返しお電話いたします。|次第|最中に|きり|一方で|確認が取れ次第 là ngay khi xác nhận được. Gắn 次第 vào gốc Vます.
+Cung cấp giấy tờ|お申し込み（　）、本人確認書類のご提示をお願いします。|にあたり|に限らず|に反して|にかけて|N＋にあたり nêu thời điểm bắt đầu thủ tục.
+Hỏi lịch của cấp trên|部長は明日の説明会に（　）か。|いらっしゃいます|参ります|伺います|拝見します|いらっしゃる là tôn kính ngữ của 行く. 参る và 伺う là khiêm nhường ngữ.
+Yêu cầu giữ kín|発表前につき、本資料の社外への共有は（　）ください。|お控え|お預かり|お求め|お引き取り|お控えください là lời yêu cầu tránh làm việc gì một cách lịch sự.
+Ngoại lệ trong thông báo|本日（　）、受付時間を一時間延長いたします。|に限り|にわたり|を問わず|に反し|本日に限り giới hạn việc kéo dài giờ tiếp nhận vào hôm nay.
+Xác nhận từ phía mình|内容を確認の（　）、結果をご報告いたします。|上|末|最中|際|確認の上 là sau khi kiểm tra. N＋の上 dùng với danh từ chỉ hành động trong văn phong công việc.
+Thông báo dừng phục vụ|設備の故障（　）、午後の受付を中止いたします。|に伴い|に比べ|に反し|に限り|に伴い thể hiện việc dừng tiếp nhận phát sinh cùng sự cố.
+Đề nghị xem tài liệu|添付のご案内を（　）いただけますでしょうか。|ご覧|拝見|閲覧され|見られて|ご覧いただく là nhờ đối phương xem. 拝見 dùng khi phía mình xem.`,
+  n2: `Kết quả trái kỳ vọng|新しい方法を試した（　）、時間は短くならなかった。|ものの|ついでに|たびに|ばかりに|ものの nối hai vế tương phản. Đã thử cách mới nhưng thời gian không giảm.
+Hoàn cảnh bắt buộc|会場が使えなくなり、日程を変更（　）。|せざるを得なかった|したにすぎなかった|してもかまわなかった|しないことになった|せざるを得ない là dạng riêng của する, diễn tả đành phải làm.
+Diễn biến song song|町の人口が増える（　）、通勤電車も混むようになった。|につれて|に反して|に先立って|を除いて|につれて nối hai thay đổi diễn ra song song.
+Điều kiện chưa đủ|担当者に会って事情を聞か（　）、何とも言えない。|ないことには|なかったばかりに|ないまでも|ないものなら|Vないことには đi với kết quả chưa thể làm hoặc chưa thể đánh giá.
+Giới hạn nhận định|その数字は予測（　）。実際の結果は来月分かる。|にすぎない|をもとにした|にかかわらなかった|を余儀なくされた|にすぎない hạ mức khẳng định. Con số chỉ là dự báo.
+Không phụ thuộc tiêu chí|国籍（　）、この講座には誰でも申し込める。|を問わず|に沿って|に際して|に応じて|を問わず cho biết tiêu chí quốc tịch không hạn chế việc tham gia.
+Gác một tiêu chí|色（　）、持ちやすさで選ぶならこちらのほうがいい。|はともかく|に加えて|に限って|をはじめ|はともかく tạm gác màu sắc để so sánh theo độ dễ cầm.
+Dự báo bất lợi|このまま雨が続けば、川の水があふれる（　）。|おそれがある|ことにしている|わけにはいかない|にあたらない|Vる＋おそれがある nêu nguy cơ bất lợi có thể xảy ra.`
+};
+
+for (const [track, content] of Object.entries(clozeNotes)) {
+  for (const [index, row] of content.split('\n').entries()) {
+    const [title, example, ...answers] = row.split('|');
     const explanation = answers.pop();
-    return {id: track + '-' + (index + 1), category, title, document, audio, question, answers, explanation};
-  })
-]));
+    addLabQuestion(track, 'cloze-' + (index + 1), 'grammar', title, example, '',
+      '（　）に入る表現はどれですか。', answers, explanation);
+  }
+}
