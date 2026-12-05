@@ -3,50 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111916">
-<title>Study Lab v1.0 · NIHONGO AURORA</title>
-<style>
-:root{color-scheme:dark;font:100%/1.55 system-ui,sans-serif;background:#111916;color:#edf5ee;--accent:#b9edca;--muted:#b4c6bb}
-*{box-sizing:border-box}
-body{margin:auto;max-width:760px;padding:20px max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));padding-top:max(20px,env(safe-area-inset-top))}
-h1,h2,h3,p{margin:0 0 .65rem}
-header,section{margin-block:1rem}
-h1{font-size:clamp(2rem,8vw,3.5rem);line-height:1.1}
-h2{font-size:1.3rem}
-small,.muted{color:var(--muted)}
-a{color:var(--accent)}
-section{background:#1c2923;border:1px solid #374e42;border-radius:18px;padding:clamp(14px,4vw,24px)}
-button,select{font:inherit;min-height:44px;border:1px solid #658271;border-radius:10px;background:#243b32;color:inherit;padding:8px 12px;cursor:pointer;max-width:100%}
-button[aria-pressed=true],button.primary{background:var(--accent);color:#14291e;border-color:var(--accent);font-weight:650}
-button:disabled{opacity:.62;cursor:default}
-button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-progress{width:100%;accent-color:var(--accent)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin-block:.65rem}
-.choices{display:grid;gap:8px;margin-block:.65rem}
-.choices button{text-align:left}
-.japanese{font-size:1.2rem;overflow-wrap:anywhere}
-#term{font-size:clamp(1.65rem,6vw,2.5rem)}
-[hidden]{display:none!important}
-summary{cursor:pointer;padding-block:10px}
-</style>
+<meta name="theme-color" content="#21553d">
+<title>Study Lab · NIHONGO AURORA</title>
+<link rel="stylesheet" href="./lab.css">
 </head>
 <body>
-<a href="./">← NIHONGO AURORA</a>
-<header>
-  <small>v1.0</small>
-  <h1>Study Lab</h1>
-  <div class="controls" role="group" aria-label="Lộ trình">
+<div class="topbar">
+  <a class="brand" href="./">← NIHONGO AURORA</a>
+  <div class="track" role="group" aria-label="Kỳ thi">
     <button id="bjt" aria-pressed="true">BJT J2</button>
     <button id="n2" aria-pressed="false">JLPT N2</button>
   </div>
-  <nav aria-label="Trong trang"><a href="#roadmap">Lộ trình</a> · <a href="#cards">Flashcard</a> · <a href="#game">Trò chơi</a> · <a href="#listening">Luyện nghe</a></nav>
+</div>
+<header class="hero">
+  <div><h1 id="labTitle">Luyện BJT J2</h1><p id="labSubtitle">Tiếng Nhật công việc qua email, tài liệu kỹ thuật và hội thoại.</p></div>
+  <div class="progress-box"><span>Lộ trình 90 ngày</span><progress id="progress" max="90" value="0" aria-label="Số ngày học đã hoàn thành"></progress><span id="days" role="status"></span></div>
 </header>
+<nav aria-label="Chọn hoạt động">
+  <button type="button" data-view="exam" aria-pressed="true">Luyện theo dạng</button>
+  <button type="button" data-view="roadmap" aria-pressed="false">Lộ trình</button>
+  <button type="button" data-view="review" aria-pressed="false">Ôn tập</button>
+</nav>
 <main>
-<section id="roadmap">
+<section id="exam" class="panel">
+  <div id="labMenu">
+    <h2>Luyện theo kỹ năng</h2>
+    <p class="muted" id="labIntro"></p>
+    <div id="labGroups" class="grid"></div>
+    <div class="controls">
+      <button id="labMini" class="primary">Bài kiểm tra ngắn</button>
+      <button id="labErrors">Làm lại câu sai</button>
+    </div>
+    <p id="labHistory" class="muted" role="status"></p>
+  </div>
+  <div id="labSession" hidden>
+    <button id="labBack">← Chọn bài</button>
+    <p id="labMeta" class="muted" role="status"></p>
+    <p id="labClock" role="timer"></p>
+    <h2 id="labQuestionTitle" tabindex="-1"></h2>
+    <p id="labSource"></p>
+    <div id="labAudio" class="controls" hidden>
+      <button id="labPlay">Nghe câu hỏi</button><button id="labSlow">Nghe chậm</button><button id="labStop">Dừng</button>
+    </div>
+    <p id="labAudioStatus" role="status"></p>
+    <p id="labPrompt" lang="ja"></p>
+    <div id="labChoices" class="choices"></div>
+    <div id="labFeedback" hidden role="status"></div>
+    <details id="labTranscriptBox" hidden><summary>Xem lời thoại</summary><p id="labTranscript" lang="ja"></p></details>
+    <div class="controls"><button id="labNext" class="primary" hidden>Câu tiếp</button><button id="labFinish" hidden>Nộp bài</button></div>
+  </div>
+  <div id="labResult" hidden>
+    <h2 id="labResultTitle" tabindex="-1"></h2>
+    <p id="labResultSummary"></p>
+    <ol id="labResultList"></ol>
+    <button id="labReturn">Về danh sách bài</button>
+  </div>
+</section>
+<section id="roadmap" class="panel" hidden>
   <h2 id="heading">Lộ trình 90 ngày</h2>
-  <p class="muted">Ngày 1–30 học kiến thức mới, ngày 31–60 ôn chủ động, ngày 61–90 luyện vận dụng.</p>
-  <progress id="progress" max="90" value="0" aria-label="Số ngày học đã hoàn thành"></progress>
-  <p id="days" role="status"></p>
+  <p class="muted">Ngày 1–30 học nền, ngày 31–60 ôn chủ động, ngày 61–90 luyện vận dụng.</p>
   <div class="controls">
     <button id="previousDay">Ngày trước</button>
     <select id="studyDay" aria-label="Chọn ngày học"></select>
@@ -61,9 +76,10 @@ summary{cursor:pointer;padding-block:10px}
     <p id="lessonNote" class="muted"></p>
     <button id="listenLesson">Nghe ví dụ</button>
   </details>
-  <div class="controls"><button id="complete" class="primary">Hoàn thành ngày này</button></div>
+  <div class="controls"><button id="dayDrill">Làm bài luyện hôm nay</button><button id="complete" class="primary">Hoàn thành ngày này</button></div>
 </section>
-<section id="cards">
+<div id="review" hidden>
+<section id="cards" class="panel">
   <h2>Flashcard</h2>
   <div class="controls" role="group" aria-label="Lọc thẻ">
     <button id="all" aria-pressed="true">Tất cả</button>
@@ -87,7 +103,7 @@ summary{cursor:pointer;padding-block:10px}
     </div>
   </div>
 </section>
-<section id="game">
+<section id="game" class="panel">
   <h2>Thử thách phản xạ</h2>
   <div class="controls">
     <button id="practice">10 câu tự luyện</button>
@@ -101,7 +117,7 @@ summary{cursor:pointer;padding-block:10px}
   <p id="feedback" role="status"></p>
   <button id="advanceGame" hidden>Câu tiếp</button>
 </section>
-<section id="listening">
+<section id="listening" class="panel">
   <h2>Luyện nghe</h2>
   <p class="muted">Nghe bằng giọng đọc tiếng Nhật của thiết bị. Trả lời trước khi xem lời thoại.</p>
   <div class="controls">
@@ -117,12 +133,14 @@ summary{cursor:pointer;padding-block:10px}
   <p id="listenFeedback" role="status"></p>
   <details id="transcript"><summary>Xem lời thoại</summary><p id="transcriptText" class="japanese" lang="ja"></p></details>
 </section>
-<section>
+<section class="panel">
   <h2>Nhạc học tập</h2>
   <a href="https://www.youtube.com/results?search_query=japanese+lofi+study+music" target="_blank" rel="noopener">Mở nhạc lofi Nhật trên YouTube</a>
 </section>
+</div>
 <p id="storageStatus" role="status"></p>
 </main>
+<script src="./lab-questions.js"></script>
 <script id="aurora-study-lab">
 const data={bjt:[['承知しました','しょうちしました','Tôi đã hiểu (lịch sự)'],['恐れ入りますが','おそれいりますが','Xin lỗi làm phiền, nhưng…'],['お世話になっております','おせわになっております','Lời chào trong giao tiếp công việc'],['納期','のうき','Hạn giao hàng'],['見積書','みつもりしょ','Báo giá'],['差し支えない','さしつかえない','Không có trở ngại']],n2:[['に限らず','にかぎらず','Không chỉ giới hạn ở'],['にもかかわらず','にもかかわらず','Mặc dù'],['に伴って','にともなって','Cùng với sự thay đổi'],['一言','ひとこと','Một lời'],['見直す','みなおす','Xem xét lại'],['やむを得ない','やむをえない','Không còn cách nào khác']]};data.bjt.push(...[["ご確認ください","ごかくにんください","Xin hãy kiểm tra"],["折り返し","おりかえし","Liên lạc lại"],["議事録","ぎじろく","Biên bản cuộc họp"],["稟議","りんぎ","Trình duyệt nội bộ"],["至急","しきゅう","Khẩn cấp"],["延期","えんき","Hoãn lại"],["不具合","ふぐあい","Lỗi, trục trặc"],["手配","てはい","Thu xếp"],["進捗","しんちょく","Tiến độ"],["お伺いします","おうかがいします","Tôi sẽ đến hoặc hỏi (khiêm nhường)"],["申し訳ございません","もうしわけございません","Thành thật xin lỗi"],["検討いたします","けんとういたします","Tôi sẽ xem xét"]]);data.n2.push(...[["すでに","すでに","Đã, rồi"],["に応じて","におうじて","Tùy theo"],["に基づいて","にもとづいて","Dựa trên"],["に違いない","にちがいない","Chắc chắn là"],["わけではない","わけではない","Không hẳn là"],["かねない","かねない","Có nguy cơ"],["ものの","ものの","Tuy… nhưng"],["一方で","いっぽうで","Mặt khác"],["著しい","いちじるしい","Đáng kể"],["促す","うながす","Thúc đẩy"],["補う","おぎなう","Bổ sung, bù đắp"],["省く","はぶく","Lược bỏ"]]);const lessons={"bjt":[["Chào hỏi công sở","お世話になっております。","Cảm ơn quý công ty luôn hỗ trợ.","Dùng khi mở đầu email với đối tác."],["Xác nhận yêu cầu","承知しました。明日までに対応いたします。","Tôi đã hiểu. Tôi sẽ xử lý trước hoặc trong ngày mai.","承知しました lịch sự hơn わかりました."],["Nhờ kiểm tra","恐れ入りますが、資料をご確認ください。","Xin lỗi làm phiền, xin hãy kiểm tra tài liệu.","恐れ入りますが giúp lời yêu cầu mềm hơn."],["Báo tiến độ","現在、図面を確認しております。","Hiện tôi đang kiểm tra bản vẽ.","しております là cách nói khiêm nhường."],["Thương lượng thời hạn","納期を延ばしていただけないでしょうか。","Quý vị có thể gia hạn giao hàng được không?","いただけないでしょうか là mẫu nhờ vả lịch sự."],["Xin lỗi","ご迷惑をおかけして申し訳ございません。","Thành thật xin lỗi vì đã gây phiền hà.","Dùng khi nhận trách nhiệm về sự bất tiện."],["Họp","本日の議題についてご説明いたします。","Tôi xin trình bày về chủ đề họp hôm nay.","ご説明いたします là cách nói khiêm nhường."]],"n2":[["に限らず","学生に限らず、社会人も参加できます。","Không chỉ sinh viên, người đi làm cũng có thể tham gia.","N＋に限らず: không chỉ giới hạn ở N."],["にもかかわらず","雨にもかかわらず、試合は行われた。","Mặc dù trời mưa, trận đấu vẫn diễn ra.","Diễn tả kết quả trái với dự đoán."],["に伴って","人口の増加に伴って、交通量も増えた。","Cùng với dân số tăng, lưu lượng giao thông cũng tăng.","N＋に伴って: thay đổi kéo theo thay đổi khác."],["に応じて","能力に応じて仕事を任せる。","Giao việc tùy theo năng lực.","N＋に応じて: điều chỉnh theo điều kiện."],["わけではない","日本語が嫌いなわけではない。","Không phải là tôi ghét tiếng Nhật.","Phủ định một cách giải thích, không nhất thiết phủ định toàn bộ."],["かねない","このままでは事故が起こりかねない。","Cứ thế này có nguy cơ xảy ra tai nạn.","Vます bỏ ます＋かねない: nguy cơ tiêu cực."],["ものの","勉強したものの、まだ自信がない。","Tuy đã học nhưng vẫn chưa tự tin.","Thể thông thường＋ものの; diễn tả tương phản."]]};const newLessons = {
   bjt: `Báo giá|見積書|みつもりしょ|Báo giá|送料を含めた見積書をお送りいただけますか。|Quý vị có thể gửi báo giá gồm phí vận chuyển không?|Nêu rõ điều kiện trước khi xin báo giá bằng ～を含めた.
@@ -261,11 +279,10 @@ function renderDay() {
   } else if (day <= 60) {
     el('dayTask').textContent = 'Tự nhớ cách dùng và đặt một câu trước khi mở ví dụ. Sau đó chơi 10 câu và ôn các thẻ sai.';
   } else {
-    const clip = (day - 61) % listening[mode].length;
     const task = mode === 'bjt'
       ? 'Viết một lời phản hồi công việc có dùng mẫu hôm nay.'
       : 'Tự viết hai câu phân biệt mẫu hôm nay với một mẫu đã học.';
-    el('dayTask').textContent = task + ' Sau đó nghe bài ' + (clip + 1) + ', chọn đáp án và đọc nhại lời thoại.';
+    el('dayTask').textContent = task + ' Sau đó mở bài luyện hôm nay, trả lời và xem phần giải thích.';
   }
 }
 
@@ -434,9 +451,9 @@ function haltAudio() {
   el('audioStatus').textContent = '';
 }
 
-function speak(japanese, rate = 1, button = el('play')) {
+function speak(japanese, rate = 1, button = el('play'), status = el('audioStatus')) {
   haltAudio();
-  const status = el('audioStatus');
+  status.textContent = '';
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
     status.textContent = 'Trình duyệt chưa hỗ trợ giọng đọc. Bạn có thể mở lời thoại.';
     status.scrollIntoView({block: 'nearest'});
@@ -539,5 +556,6 @@ window.addEventListener('storage', event => {
 });
 switchMode(mode);
 </script>
+<script src="./lab-practice.js"></script>
 </body>
 </html>
