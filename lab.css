@@ -244,7 +244,7 @@ button.primary:hover:not(:disabled) { background:#45388f; }
 .review-toolbar .controls { margin:0; padding:4px; gap:3px; border:1px solid #e8e5f1; border-radius:14px; background:#faf9fd; }
 .review-toolbar .controls button { min-height:38px; border:0; border-radius:10px; padding:6px 13px; font-size:.86rem; }
 #reviewStatus { text-align:right; margin:0; font-size:.82rem; }
-.study-card {
+#card.study-card {
   position:relative; display:flex; flex-direction:column; width:min(100%,880px);
   min-height:clamp(450px,58vh,640px); margin:0 auto; padding:22px 28px 16px;
   border:1px solid #e6e3f0; border-radius:28px;
@@ -252,7 +252,7 @@ button.primary:hover:not(:disabled) { background:#45388f; }
   box-shadow:0 18px 60px #30295715,0 2px 8px #342a6010;
   transition:box-shadow .25s ease,transform .25s ease;
 }
-.study-card:fullscreen { width:100vw; height:100vh; max-width:none; max-height:none; min-height:100vh; border:0; border-radius:0; padding:30px 7vw 22px; background:#f9f8fd; }
+#card.study-card:fullscreen { width:100vw; height:100vh; max-width:none; max-height:none; min-height:100vh; border:0; border-radius:0; padding:30px 7vw 22px; background:#f9f8fd; }
 .card-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:28px; padding-bottom:14px; border-bottom:1px dashed #e9e6f1; }
 .card-face-label { color:#7c739d; font-size:.68rem; font-weight:900; letter-spacing:.15em; }
 .card-face-label span { color:#9c91d4; }
@@ -329,3 +329,5 @@ button.primary:hover:not(:disabled) { background:#45388f; }
 @media (prefers-reduced-motion:reduce) {
   .study-card, #term { transition:none; }
 }
+
+#answer.card-answer { margin:0; padding:18px 22px 11px; border:0; border-top:1px dashed #e7e3f0; border-radius:0; background:transparent; }
