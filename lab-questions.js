@@ -219,7 +219,7 @@ Triển khai hệ thống|導入を検討する|どうにゅうをけんとう�
 Xử lý lần lượt|順次対応する|じゅんじたいおうする|Giải quyết theo thứ tự|受付番号の順に、問い合わせへ順次対応します。|Chúng tôi lần lượt xử lý yêu cầu theo số tiếp nhận.|順次 nghĩa là theo thứ tự, lần lượt.
 Đang xem xét|検討中|けんとうちゅう|Chưa quyết định, đang phân tích|来期の販売地域は現在検討中です。|Khu vực bán hàng kỳ tới hiện vẫn đang xem xét.|中 gắn sau danh từ hành động để nói việc đang diễn ra.
 Triển khai nhanh|速やかに実施する|すみやかにじっしする|Thực hiện không chậm trễ|承認を受けたら、変更を速やかに実施します。|Sau khi được duyệt, chúng tôi sẽ nhanh chóng triển khai thay đổi.|速やかに thường dùng trong chỉ thị hoặc cam kết.
-Bất khả kháng|やむを得ない事情|やむをえないじじょう|Lý do không thể tránh|やむを得ない事情により、説明会の日程を変更します。|Do hoàn cảnh bất khả kháng, chúng tôi đổi lịch giới thiệu.|Cụm thường dùng để giải thích thay đổi ngoài dự kiến.`.split('\\n').map(row => row.split('|'));
+Bất khả kháng|やむを得ない事情|やむをえないじじょう|Lý do không thể tránh|やむを得ない事情により、説明会の日程を変更します。|Do hoàn cảnh bất khả kháng, chúng tôi đổi lịch giới thiệu.|Cụm thường dùng để giải thích thay đổi ngoài dự kiến.`.split('\n').map(row => row.split('|'));
 const bjtMeaningPool = bjtExpansion.map(row => row[3]);
 for (const [index, [title, term, reading, meaning, example, translation, note]] of bjtExpansion.entries()) {
   auroraCurriculum.data.bjt.push([term, reading, meaning]);
