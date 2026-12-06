@@ -12,9 +12,11 @@ function grammarLegacy(){
     ...D.newGrammar.map(item => ({form:item[0],meaning:item[1],structure:item[2],example:item[3],translation:item[4],note:item[5]}))
   ];
   const seen = new Set();
+  const vocabForms = new Set(vocab.map(word => normalize(word.kanji)));
+  const vocabOnly = new Set(['目を通す','お手数','お手隙','不手際','ご足労'].map(normalize));
   return old.filter(item => {
     const key = normalize(item.form);
-    if (!key || isDuplicate(item.form) || seen.has(key)) return false;
+    if (!key || isDuplicate(item.form) || seen.has(key) || vocabOnly.has(key) || vocabForms.has(key)) return false;
     seen.add(key);
     return true;
   });
@@ -59,5 +61,6 @@ $('bjtMain').addEventListener('click',e=>{
   b.classList.add(b.dataset.grammarAnswer==='1'?'primary':'wrong');
   feedback.textContent=b.dataset.grammarAnswer==='1'?'Chính xác. Hãy đọc lại cấu trúc và lưu ý để nhớ sắc thái.':'Chưa đúng. Đáp án: '+answer.meaning+' — '+answer.note;
 });
+
 
 
