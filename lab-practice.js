@@ -247,7 +247,8 @@ function labRecordAndFinish() {
 }
 
 function labMini() {
-  const set = labTypes().flatMap(([id]) => shuffle(labBank[mode].filter(q => q.category === id)).slice(0, mode === 'bjt' ? 1 : 2));
+  const types = labGroups[mode].flatMap(([, groupTypes]) => groupTypes);
+  const set = types.flatMap(([id]) => shuffle(labBank[mode].filter(q => q.category === id)).slice(0, mode === 'bjt' ? 1 : 2));
   labStart(set, 'Kiểm tra nhanh', mode === 'bjt' ? 12 : 8);
 }
 
