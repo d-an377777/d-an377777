@@ -20,7 +20,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.35-tiktok-sounds-20261206');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.36-tiktok-remix-20261206');
 const legacyMusic = /<style id="aurora-drive-music-style">[\s\S]*?<\/style>\s*<script id="aurora-drive-music">[\s\S]*?<\/script>/;
 if (!legacyMusic.test(html)) throw new Error('Drive music section not found');
 const tiktokSounds = await readFile('scripts/tiktok-vn-panel.html', 'utf8');

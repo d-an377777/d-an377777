@@ -24,19 +24,19 @@
     box.id = 'tiktokVn';
     box.setAttribute('aria-labelledby', 'tiktokVnTitle');
     box.innerHTML = `
-      <div class="trend-top"><strong id="tiktokVnTitle">Âm thanh ghép video · TikTok Việt Nam</strong>
-      <button type="button" data-trend-refresh>Cập nhật</button></div>
+      <div class="trend-top"><strong id="tiktokVnTitle">TikTok Remix · Việt Nam</strong>
+      <button type="button" data-trend-refresh>Đổi danh sách</button></div>
       <p data-trend-status role="status">Đang tải bảng xếp hạng…</p>
       <div class="trend-list"></div>
       <iframe title="Trình phát Apple Music" allow="autoplay; encrypted-media" hidden></iframe>
       <p data-trend-play-status role="status"></p>
       <div class="trend-controls" hidden>
-        <a data-trend-tiktok target="_blank" rel="noopener noreferrer">Nghe đoạn trend trên TikTok ↗</a>
+        <a data-trend-tiktok target="_blank" rel="noopener noreferrer">Tìm bản remix trên TikTok ↗</a>
         <a data-trend-apple target="_blank" rel="noopener noreferrer" hidden>Mở Apple Music ↗</a>
         <button type="button" data-music="fold">Thu gọn</button>
         <button type="button" data-trend-stop>Dừng</button>
       </div>
-      <a href="https://chartex.com/tiktok/sounds/7-days/vietnam" target="_blank" rel="noopener noreferrer">Xếp hạng theo lượt dùng trong 7 ngày ↗</a>`;
+      <a href="https://kworb.net/charts/tiktok/vn.html" target="_blank" rel="noopener noreferrer">Nguồn TikTok Việt Nam ↗</a>`;
     title.after(box);
 
     const list = box.querySelector('.trend-list');
@@ -48,6 +48,8 @@
     const tiktok = box.querySelector('[data-trend-tiktok]');
     const frame = box.querySelector('iframe');
     let tracks = [];
+    let group = 0;
+    const groupSize = 5;
     let selected = null;
     let request;
     let checkedAt = 0;
@@ -73,7 +75,7 @@
       stop();
       selected = trackKey(track);
       markSelected();
-      tiktok.href = track.tiktok || 'https://www.tiktok.com/search?q=' + encodeURIComponent(track.title + (track.song?.title ? ' ' + track.song.title : ''));
+      tiktok.href = track.tiktok || 'https://www.tiktok.com/search?q=' + encodeURIComponent(track.title + ' ' + track.artist);
       controls.hidden = false;
       playStatus.textContent = 'Đang tìm ' + track.title + '…';
       request = new AbortController();
@@ -106,17 +108,21 @@
       }
     }
 
-    async function refresh() {
+    async function refresh(advance = false) {
       if (refreshButton.disabled) return;
       refreshButton.disabled = true;
       try {
-        const response = await fetch(endpoint, {signal: AbortSignal.timeout(12000)});
+        const response = await fetch(advance ? endpoint + '?refresh=1' : endpoint, {signal: AbortSignal.timeout(12000)});
         const data = await response.json();
         if (!response.ok || !data.tracks?.length) throw new Error();
         tracks = data.tracks;
+        const groupCount = Math.ceil(tracks.length / groupSize);
+        group = advance ? (group + 1) % groupCount : Math.min(group, groupCount - 1);
+        const visible = tracks.slice(group * groupSize, (group + 1) * groupSize);
         checkedAt = Date.now();
+        list.scrollTop = 0;
         const focusTrack = document.activeElement?.dataset.track;
-        list.replaceChildren(...tracks.map(track => {
+        list.replaceChildren(...visible.map(track => {
           const button = document.createElement('button');
           button.type = 'button';
           button.dataset.track = trackKey(track);
@@ -125,20 +131,19 @@
           artist.textContent = track.song?.title || track.artist;
           button.append(artist);
           button.onclick = () => choose(track);
-          if (!track.tiktok) return button;
           const item = document.createElement('div');
           const direct = document.createElement('a');
-          direct.href = track.tiktok;
+          direct.href = 'https://www.tiktok.com/search?q=' + encodeURIComponent(track.title + ' ' + track.artist);
           direct.target = '_blank';
           direct.rel = 'noopener noreferrer';
-          direct.textContent = 'Nghe đoạn TikTok ↗';
+          direct.textContent = 'Tìm trên TikTok ↗';
           item.append(button, direct);
           return item;
         }));
         markSelected();
         if (focusTrack) Array.from(list.querySelectorAll('button[data-track]')).find(button => button.dataset.track === focusTrack)?.focus();
         const time = new Date(data.fetchedAt).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
-        status.textContent = (data.stale ? 'Bảng gần nhất lúc ' : 'Đã lấy bảng lúc ') + time + ' · Tự cập nhật mỗi 15 phút khi mở';
+        status.textContent = (data.stale ? 'Bảng gần nhất lúc ' : 'Đã lấy bảng lúc ') + time + ' · Nhóm ' + (group + 1) + '/' + groupCount + ' · Tự kiểm tra mỗi 15 phút';
       } catch {
         status.textContent = tracks.length ? 'Đang hiển thị bảng gần nhất. Trang sẽ tự thử lại.' : 'Chưa tải được bảng xếp hạng. Trang sẽ tự thử lại.';
       } finally {
@@ -149,7 +154,7 @@
     function refreshIfOpen() {
       if (dock.dataset.expanded === 'true' && !document.hidden && Date.now() - checkedAt >= refreshInterval) refresh();
     }
-    refreshButton.onclick = refresh;
+    refreshButton.onclick = () => refresh(true);
     box.querySelector('[data-trend-stop]').onclick = stop;
     dock.querySelector('#scLoadForm')?.addEventListener('submit', stop);
     dock.querySelector('[data-audio-tab=books]')?.addEventListener('click', stop);

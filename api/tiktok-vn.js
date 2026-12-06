@@ -1,4 +1,4 @@
-const chartUrl = 'https://chartex.com/tiktok/sounds/7-days/vietnam';
+const chartUrl = 'https://kworb.net/charts/tiktok/vn.html';
 const chartTtl = 15 * 60 * 1000;
 let cachedChart;
 let pendingChart;
@@ -12,39 +12,24 @@ function decode(text) {
   }).trim();
 }
 
-function cellText(html) {
-  return decode(html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '));
-}
-
-function soundLabel(cell) {
-  const imageLabel = cell.match(/<img\b[^>]*\balt="([^"]+)"/i)?.[1];
-  const combined = cellText(cell);
-  const title = imageLabel ? decode(imageLabel) : combined;
-  const parts = cell.split(/<[^>]*>/g).map(decode).filter(Boolean);
-  const index = parts.findIndex(part => part.toLowerCase() === title.toLowerCase());
-  const artist = index < 0 ? '' : (parts.slice(index + 1).find(part => part.toLowerCase() !== title.toLowerCase()) || '');
-  return {title, artist};
-}
-
 function parseChart(html) {
   const tracks = [];
-  for (const row of html.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
-    const cells = Array.from(row[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi), match => match[1]);
-    if (cells.length < 9) continue;
-    const rank = Number(cellText(cells[0]));
-    if (!Number.isInteger(rank) || rank < 1 || rank > 10) continue;
-    const sound = soundLabel(cells[1]);
-    const song = soundLabel(cells[2]);
-    if (!sound.title) continue;
-    const tiktok = row[1].match(/https:\/\/(?:www\.)?tiktok\.com\/(?:music\/[^"'<>\s]+|@[\w.-]+\/video\/\d+)/i)?.[0];
-    const track = {rank, ...sound, tiktok: tiktok ? decode(tiktok) : null};
-    if (song.title && !/^song not found$/i.test(song.title)) track.song = song;
-    tracks.push(track);
+  const songs = new Set();
+  const rows = html.matchAll(/<tr>\s*<td>(\d+)<\/td>\s*<td>[^<]*<\/td>\s*<td class="mp text">\s*<div>([^<]+)<\/div>/gi);
+  for (const [, chartRank, label] of rows) {
+    const [artist, ...parts] = decode(label).normalize('NFC').split(' - ');
+    const title = parts.join(' - ');
+    if (!artist || !/\bremix\b/i.test(title)) continue;
+    const song = matchKey(title.split(/\s+-\s+|\s*[([（]/)[0]);
+    if (songs.has(song)) continue;
+    songs.add(song);
+    tracks.push({artist, title, chartRank: Number(chartRank)});
   }
-  if (tracks.length < 5 || new Set(tracks.map(track => track.rank)).size !== tracks.length) {
-    throw new Error('Unexpected sound chart format');
-  }
-  return tracks.sort((a, b) => a.rank - b.rank);
+  if (tracks.length < 5) throw new Error('Unexpected remix chart format');
+  // Prefer Vietnamese releases in the opening group while keeping other charted remixes available.
+  const vietnamese = track => /[ăâđêôơưà-ỹ]/iu.test(track.title + track.artist);
+  tracks.sort((a, b) => Number(vietnamese(b)) - Number(vietnamese(a)) || a.chartRank - b.chartRank);
+  return tracks.slice(0, 25).map((track, index) => ({...track, rank: index + 1}));
 }
 
 async function refreshChart() {
@@ -54,8 +39,8 @@ async function refreshChart() {
   return cachedChart;
 }
 
-async function getChart() {
-  if (cachedChart && Date.now() - cachedChart.fetchedAt < chartTtl) return cachedChart;
+async function getChart(refresh = false) {
+  if (cachedChart && Date.now() - cachedChart.fetchedAt < (refresh ? 60_000 : chartTtl)) return cachedChart;
   pendingChart ??= refreshChart().finally(() => { pendingChart = null; });
   try {
     return await pendingChart;
@@ -97,20 +82,21 @@ module.exports = async function tiktokVietnam(req, res) {
     return res.status(405).end();
   }
   const rank = req.query?.rank;
-  if (rank !== undefined && (typeof rank !== 'string' || !/^(?:[1-9]|10)$/.test(rank))) {
+  if (rank !== undefined && (typeof rank !== 'string' || !/^(?:[1-9]|1\d|2[0-5])$/.test(rank))) {
     return res.status(400).json({error: 'Hạng bài hát không hợp lệ.'});
   }
   try {
-    const chart = await getChart();
+    const refresh = !rank && req.query?.refresh === '1';
+    const chart = await getChart(refresh);
     if (!rank) {
-      res.setHeader('Cache-Control', chart.stale ? 'no-store' : 'public, max-age=0, s-maxage=900, stale-if-error=86400');
+      res.setHeader('Cache-Control', chart.stale || refresh ? 'no-store' : 'public, max-age=0, s-maxage=900, stale-if-error=86400');
       return res.status(200).json(chart);
     }
     const track = chart.tracks.find(item => item.rank === Number(rank));
     if (!track) return res.status(404).json({error: 'Bài hát vừa rời bảng xếp hạng.'});
     res.setHeader('Cache-Control', 'no-store');
-    return res.status(200).json({track, player: track.song?.artist ? await findPlayer(track.song) : null});
+    return res.status(200).json({track, player: await findPlayer(track)});
   } catch {
-    return res.status(502).json({error: rank ? 'Trình phát đang bận. Bạn có thể tìm bài trên SoundCloud.' : 'Chưa tải được bảng xếp hạng. Trang sẽ tự thử lại.'});
+    return res.status(502).json({error: rank ? 'Trình phát đang bận. Bạn có thể tìm bản remix trên TikTok.' : 'Chưa tải được bảng xếp hạng. Trang sẽ tự thử lại.'});
   }
 };
