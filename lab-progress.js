@@ -63,8 +63,16 @@
     if (target.closest('#labChoices, #choices, #listenChoices')) record('practice');
     else if (target.id === 'remembered' || target.id === 'forgot') record('review');
     else if (target.id === 'complete') record('days');
+    if (target.dataset.openView) {
+      const view = target.dataset.openView;
+      document.querySelector('.dock [data-view="' + view + '"]')?.click();
+      setTimeout(() => {
+        if (target.dataset.target === 'cards' && n('statDue').textContent !== '0') n('due')?.click();
+        n(target.dataset.target || view)?.scrollIntoView({block:'start',behavior:'smooth'});
+      }, 0);
+    }
   });
-  document.addEventListener('storage', render);
+  window.addEventListener('storage', render);
   document.getElementById('bjt')?.addEventListener('click', () => setTimeout(render,0));
   document.getElementById('n2')?.addEventListener('click', () => setTimeout(render,0));
   render();
