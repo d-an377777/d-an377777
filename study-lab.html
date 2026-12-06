@@ -192,8 +192,52 @@
 <p id="storageStatus" role="status"></p>
 </main>
 <script src="./lab-questions.js"></script>
+<script src="./bjt-vocabulary-01.js"></script>
+<script src="./bjt-vocabulary-02.js"></script>
+<script src="./bjt-vocabulary-03.js"></script>
+<script src="./bjt-vocabulary-04.js"></script>
+<script src="./bjt-vocabulary-05.js"></script>
+<script src="./bjt-vocabulary-06.js"></script>
+<script src="./bjt-vocabulary-07.js"></script>
+<script src="./bjt-vocabulary-08.js"></script>
+<script src="./bjt-vocabulary-09.js"></script>
+<script src="./bjt-vocabulary-10.js"></script>
+<script src="./bjt-vocabulary-11.js"></script>
+<script src="./bjt-vocabulary-12.js"></script>
+<script src="./bjt-vocabulary-13.js"></script>
+<script src="./bjt-vocabulary-14.js"></script>
+<script src="./bjt-vocabulary-15.js"></script>
+<script src="./bjt-vocabulary-16.js"></script>
+<script src="./bjt-vocabulary-17.js"></script>
+<script src="./bjt-vocabulary-18.js"></script>
+<script src="./bjt-vocabulary-19.js"></script>
+<script src="./bjt-vocabulary-20.js"></script>
+<script src="./bjt-vocabulary-21.js"></script>
+<script src="./bjt-vocabulary-22.js"></script>
+<script src="./bjt-vocabulary-23.js"></script>
 <script id="aurora-study-lab">
 const {data, lessons, listening} = auroraCurriculum;
+const importedBjtRows = window.bjtVocabData || [];
+const knownBjtTerms = new Set(data.bjt.map(([term]) => term.normalize('NFKC')));
+const importedMeanings = importedBjtRows.map(row => row[2]);
+let importedBjtCount = 0;
+for (const [index, [term, reading, meaning, example, translation]] of importedBjtRows.entries()) {
+  const key = term.trim().normalize('NFKC');
+  if (!key || !reading || !meaning || knownBjtTerms.has(key)) continue;
+  knownBjtTerms.add(key);
+  data.bjt.push([term, reading, meaning]);
+  if (example) lessons.bjt.push([term, example, translation || meaning, 'Từ vựng BJT · ' + meaning]);
+  const answers = [meaning];
+  for (let offset = 1; answers.length < 4 && offset < importedMeanings.length; offset++) {
+    const option = importedMeanings[(index + offset * 17) % importedMeanings.length];
+    if (option && !answers.includes(option)) answers.push(option);
+  }
+  if (answers.length === 4) {
+    addLabQuestion('bjt', 'meaning-glossary-' + index, 'vocab', term, example || '', '',
+      'Từ hoặc cụm «' + term + '» phù hợp nhất với nghĩa nào?', answers,
+      translation ? translation + ' ' + meaning : meaning);
+  }
+}
 
 const el = id => document.getElementById(id);
 const tracks = {bjt: 'BJT J2', n2: 'JLPT N2'};
