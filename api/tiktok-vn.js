@@ -20,7 +20,9 @@ function soundLabel(cell) {
   const imageLabel = cell.match(/<img\b[^>]*\balt="([^"]+)"/i)?.[1];
   const combined = cellText(cell);
   const title = imageLabel ? decode(imageLabel) : combined;
-  const artist = combined.startsWith(title) ? combined.slice(title.length).trim() : '';
+  const parts = cell.split(/<[^>]*>/g).map(decode).filter(Boolean);
+  const index = parts.findIndex(part => part.toLowerCase() === title.toLowerCase());
+  const artist = index < 0 ? '' : (parts.slice(index + 1).find(part => part.toLowerCase() !== title.toLowerCase()) || '');
   return {title, artist};
 }
 

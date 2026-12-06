@@ -4,6 +4,9 @@
 #tiktokVn .trend-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:158px; overflow:auto; margin:8px 0; }
 #tiktokVn .trend-list button { text-align:left; font-size:13px; line-height:1.3; padding:7px 8px; overflow-wrap:anywhere; }
 #tiktokVn .trend-list small { display:block; }
+#tiktokVn .trend-list > div { min-width:0; }
+#tiktokVn .trend-list > div button { width:100%; }
+#tiktokVn .trend-list > div a { display:inline-flex; align-items:center; min-height:44px; }
 #tiktokVn [aria-pressed=true] { outline:2px solid #d4be8f; outline-offset:-3px; }
 #tiktokVn iframe { display:block; width:100%; height:150px; border:0; border-radius:12px; margin:8px 0; }
 #tiktokVn [hidden] { display:none!important; }
@@ -49,9 +52,9 @@
     let request;
     let checkedAt = 0;
 
-    const trackKey = track => track.artist + ' — ' + track.title;
+    const trackKey = track => track.tiktok || (track.artist + ' — ' + track.title);
     function markSelected() {
-      for (const button of list.children) {
+      for (const button of list.querySelectorAll('button[data-track]')) {
         button.setAttribute('aria-pressed', String(button.dataset.track === selected));
       }
     }
@@ -122,10 +125,18 @@
           artist.textContent = track.song?.title || track.artist;
           button.append(artist);
           button.onclick = () => choose(track);
-          return button;
+          if (!track.tiktok) return button;
+          const item = document.createElement('div');
+          const direct = document.createElement('a');
+          direct.href = track.tiktok;
+          direct.target = '_blank';
+          direct.rel = 'noopener noreferrer';
+          direct.textContent = 'Nghe đoạn TikTok ↗';
+          item.append(button, direct);
+          return item;
         }));
         markSelected();
-        if (focusTrack) Array.from(list.children).find(button => button.dataset.track === focusTrack)?.focus();
+        if (focusTrack) Array.from(list.querySelectorAll('button[data-track]')).find(button => button.dataset.track === focusTrack)?.focus();
         const time = new Date(data.fetchedAt).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
         status.textContent = (data.stale ? 'Bảng gần nhất lúc ' : 'Đã lấy bảng lúc ') + time + ' · Tự cập nhật mỗi 15 phút khi mở';
       } catch {
