@@ -2,7 +2,7 @@ const labGroups = {
   bjt: [
     ['Nghe hiểu', [['scene', 'Nhận biết bối cảnh'], ['reply', 'Chọn lời đáp'], ['listen', 'Nghe tổng hợp']]],
     ['Nghe và đọc', [['context', 'Xác định tình huống'], ['document', 'Nghe kèm tài liệu'], ['combined', 'Nghe–đọc tổng hợp']]],
-    ['Đọc hiểu', [['grammar', 'Từ vựng và ngữ pháp'], ['expression', 'Hiểu hàm ý'], ['reading', 'Đọc tổng hợp']]]
+    ['Đọc hiểu', [['grammar', 'Ngữ pháp trọng điểm'], ['vocab', 'Từ vựng kinh doanh'], ['expression', 'Hiểu hàm ý'], ['reading', 'Đọc tổng hợp']]]
   ],
   n2: [
     ['Ngôn ngữ', [['grammar', 'Từ vựng và ngữ pháp']]],
@@ -171,4 +171,60 @@ for (const [track, content] of Object.entries(clozeNotes)) {
     addLabQuestion(track, 'cloze-' + (index + 1), 'grammar', title, example, '',
       '（　）に入る表現はどれですか。', answers, explanation);
   }
+}
+
+
+// Original BJT lessons informed by the learner's supplied study materials.
+const bjtExpansion = `Quyết định ngân sách|予算を組む|よさんをくむ|Lập ngân sách|来年度の予算は部門ごとに組み直します。|Ngân sách năm tài chính tới sẽ được lập lại theo từng bộ phận.|組む đi với 予算 để nói lập kế hoạch ngân sách.
+Quyết toán chi phí|経費を精算する|けいひをせいさんする|Quyết toán chi phí|出張から戻ったら、交通費を精算してください。|Sau chuyến công tác, vui lòng quyết toán chi phí đi lại.|経費 là chi phí công việc; 料金 là phí dịch vụ.
+Doanh số giảm|売上が落ち込む|うりあげがおちこむ|Doanh thu sụt giảm|主力商品の売上が前月より落ち込んでいます。|Doanh thu sản phẩm chủ lực giảm so với tháng trước.|落ち込む thường nói chỉ số hoặc doanh số giảm đáng kể.
+Lợi nhuận gộp|粗利益|あらりえき|Lợi nhuận gộp|仕入れ値を見直した結果、粗利益が改善しました。|Sau khi xem lại giá nhập, lợi nhuận gộp được cải thiện.|粗利益 là chênh lệch bán hàng và giá vốn trước các chi phí khác.
+Dòng tiền|資金繰り|しきんぐり|Khả năng cân đối tiền vào và ra|資金繰りを改善するため、入金予定を確認します。|Để cải thiện dòng tiền, chúng tôi kiểm tra lịch dự kiến thu.|資金繰り nhấn mạnh việc cân đối tiền vào và tiền ra.
+Hạn thanh toán|支払期限|しはらいきげん|Hạn thanh toán|請求書に記載された支払期限をご確認ください。|Vui lòng kiểm tra hạn thanh toán ghi trên hóa đơn.|支払期限 là ngày cần trả; 納期 là hạn giao hàng.
+Nhận đơn hàng|受注する|じゅちゅうする|Nhận đơn hàng|今週は海外からの受注が増えています。|Tuần này số đơn nhận từ nước ngoài đang tăng.|受注 là phía bán nhận đơn; 発注 là phía mua đặt hàng.
+Đặt hàng|発注する|はっちゅうする|Đặt mua hàng|在庫を確認してから必要な数量を発注します。|Sau khi kiểm tra tồn kho, chúng tôi sẽ đặt số lượng cần thiết.|発注する diễn tả bên mua yêu cầu cung cấp hàng.
+Tồn kho|在庫を抱える|ざいこをかかえる|Phải gánh lượng hàng tồn|需要を読み違えると、在庫を抱えることになります。|Nếu dự đoán sai nhu cầu, ta sẽ phải ôm hàng tồn.|抱える gợi ý đang phải gánh lượng tồn kho đáng kể.
+Giao hàng|納品する|のうひんする|Giao hàng theo đơn|検品が終わり次第、倉庫へ納品します。|Ngay sau khi kiểm hàng xong, chúng tôi sẽ giao vào kho.|納品 dùng trong quan hệ cung ứng; 配達 thường nói giao đến người nhận.
+Kịp hạn giao|納期に間に合う|のうきにまにあう|Kịp hạn giao|部品が届けば、金曜の納期に間に合います。|Nếu linh kiện đến, chúng tôi sẽ kịp hạn giao thứ Sáu.|Nに間に合う là kịp mốc thời gian đã định.
+Kiểm tra hàng|検品する|けんぴんする|Kiểm tra hàng hóa|出荷前に担当者が全商品を検品します。|Nhân viên phụ trách kiểm tra hàng trước khi xuất kho.|検品 kiểm tra hàng thực tế trước khi giao nhận.
+Bản báo giá|見積書|みつもりしょ|Bản ước tính giá|比較しやすいよう、項目別の見積書をご用意します。|Để dễ so sánh, chúng tôi chuẩn bị báo giá theo hạng mục.|見積書 là tài liệu ước tính giá trước giao dịch.
+Ký kết hợp đồng|契約を締結する|けいやくをていけつする|Chính thức ký hợp đồng|条件を確認した上で、来月契約を締結します。|Sau khi xác nhận điều kiện, tháng tới chúng tôi sẽ ký hợp đồng.|締結する là cách trang trọng nói chính thức ký kết.
+Gia hạn hợp đồng|契約を更新する|けいやくをこうしんする|Gia hạn hợp đồng|双方が合意すれば、契約を一年間更新できます。|Nếu hai bên đồng ý, hợp đồng có thể gia hạn một năm.|更新する là gia hạn hoặc cập nhật; 延長する nhấn mạnh kéo dài thời hạn.
+Đàm phán|条件を交渉する|じょうけんをこうしょうする|Thương lượng điều kiện|納期と価格について先方と交渉しています。|Chúng tôi đang thương lượng với đối tác về hạn giao và giá.|交渉する là trao đổi để điều chỉnh điều kiện giữa hai bên.
+Đối tác giao dịch|取引先|とりひきさき|Khách hàng hoặc nhà cung cấp|新しい取引先には、会社案内を先に送ります。|Chúng tôi sẽ gửi giới thiệu công ty trước cho đối tác mới.|取引先 gồm công ty hoặc người có giao dịch với mình.
+Dự kiến nhu cầu|需要を見込む|じゅようをみこむ|Dự đoán nhu cầu|新生活の時期には家具の需要を見込めます。|Có thể dự đoán nhu cầu đồ nội thất tăng vào mùa chuyển nhà.|見込む là dự kiến dựa trên dấu hiệu hoặc dữ liệu.
+Nghiên cứu thị trường|市場調査|しじょうちょうさ|Khảo sát thị trường|発売前に市場調査を行い、購入理由を分析します。|Trước khi ra mắt, chúng tôi khảo sát thị trường và phân tích lý do mua.|市場調査 thu thập thông tin khách hàng và đối thủ.
+Xử lý khiếu nại|苦情に対応する|くじょうにたいおうする|Tiếp nhận và xử lý phàn nàn|担当者が事実を確認してから苦情に対応します。|Người phụ trách xác minh sự việc trước khi xử lý khiếu nại.|苦情 là phàn nàn; 対応する là tiếp nhận và xử lý.
+Trân trọng xin lỗi|お詫び申し上げる|おわびもうしあげる|Chân thành xin lỗi|納品の遅れにつきまして、深くお詫び申し上げます。|Chúng tôi chân thành xin lỗi về việc giao hàng chậm.|Cụm trang trọng dùng với khách hàng và đối tác.
+Ngăn tái diễn|再発防止策|さいはつぼうしさく|Biện pháp tránh sự cố lặp lại|原因を共有し、再発防止策を各部署で実施します。|Chúng tôi chia sẻ nguyên nhân và triển khai cách ngăn tái diễn.|再発防止策 tập trung ngăn lỗi cũ quay lại.
+Báo cáo tiến độ|進捗を報告する|しんちょくをほうこくする|Cập nhật mức độ công việc|遅れが判明した時点で、進捗を報告してください。|Hãy báo cáo tiến độ ngay khi phát hiện chậm trễ.|進捗 là mức độ công việc đã tiến triển.
+Phân công nhiệm vụ|担当を割り振る|たんとうをわりふる|Chia người phụ trách|会議後、案件ごとに担当を割り振ります。|Sau cuộc họp, chúng tôi chia người phụ trách theo từng việc.|割り振る là phân chia nhiệm vụ cho nhiều người.
+Xin phê duyệt|承認を得る|しょうにんをえる|Nhận chấp thuận chính thức|追加費用が発生するため、部長の承認を得てください。|Vì phát sinh chi phí bổ sung, hãy xin trưởng bộ phận phê duyệt.|承認 là chấp thuận chính thức của người có thẩm quyền.
+Quy trình nội bộ|稟議を回す|りんぎをまわす|Chuyển phiếu xin quyết định|購入前に稟議を回し、関係部署の意見を集めます。|Trước khi mua, chúng tôi chuyển phiếu để lấy ý kiến các phòng ban.|稟議 là quy trình xin quyết định nội bộ bằng văn bản.
+Bàn giao công việc|引き継ぎを行う|ひきつぎをおこなう|Bàn giao trách nhiệm|休暇に入る前に、顧客対応の引き継ぎを行います。|Trước kỳ nghỉ, tôi sẽ bàn giao việc chăm sóc khách hàng.|引き継ぎ giúp công việc tiếp tục liền mạch khi đổi người.
+Đào tạo nội bộ|研修を実施する|けんしゅうをじっしする|Tổ chức khóa huấn luyện|来週、個人情報の扱いに関する研修を実施します。|Tuần tới chúng tôi tổ chức đào tạo cách xử lý thông tin cá nhân.|実施する thường gặp trong thông báo chính thức.
+Giảm giờ làm thêm|残業を削減する|ざんぎょうをさくげんする|Cắt giảm làm thêm giờ|手順を整理して、残業を削減する方針です。|Chúng tôi định sắp xếp lại quy trình để giảm giờ làm thêm.|削減する là cắt giảm có kế hoạch.
+Xác định nguyên nhân|原因を特定する|げんいんをとくていする|Tìm ra nguyên nhân cụ thể|記録を分析して、停止の原因を特定しました。|Chúng tôi phân tích nhật ký và tìm ra nguyên nhân máy dừng.|特定する là xác định cụ thể sau khi điều tra.
+Ưu tiên công việc|優先順位をつける|ゆうせんじゅんいをつける|Sắp xếp việc trước sau|締め切りが近い案件から優先順位をつけます。|Chúng tôi ưu tiên các việc có hạn gần nhất.|優先順位 là thứ tự cần làm.
+Gia hạn thời hạn|期限を延長する|きげんをえんちょうする|Kéo dài hạn hoàn thành|追加資料が必要なため、提出期限を三日延長しました。|Vì cần tài liệu bổ sung, chúng tôi đã gia hạn nộp ba ngày.|期限 là hạn làm việc; 納期 là mốc giao hàng.
+Từ trước|あらかじめ|あらかじめ|Trước thời điểm cần thiết|変更がある場合は、あらかじめ担当者へご連絡ください。|Nếu có thay đổi, vui lòng báo trước cho người phụ trách.|あらかじめ thường gặp trong hướng dẫn và quy trình.
+Đáp ứng yêu cầu|ご要望に応じる|ごようぼうにおうじる|Thay đổi theo yêu cầu|可能な範囲で、お客様のご要望に応じます。|Trong phạm vi có thể, chúng tôi sẽ đáp ứng yêu cầu của khách.|Nに応じる là điều chỉnh theo yêu cầu hoặc điều kiện.
+Dựa trên tài liệu|資料に基づく|しりょうにもとづく|Lấy tài liệu làm căn cứ|資料に基づいて、費用の見通しを説明します。|Chúng tôi giải thích dự báo chi phí dựa trên tài liệu.|Nに基づく là dựa trên căn cứ hoặc dữ liệu.
+Ngoại lệ|例外として扱う|れいがいとしてあつかう|Xử lý ngoài quy tắc chung|今回は緊急性を考慮し、例外として扱います。|Xét tính cấp bách, lần này chúng tôi xử lý ngoại lệ.|例外として nêu trường hợp không theo thông lệ.
+Phát sinh kèm theo|変更に伴う|へんこうにともなう|Đi kèm một thay đổi|営業時間の変更に伴う影響を事前に確認します。|Chúng tôi kiểm tra trước ảnh hưởng đi kèm việc đổi giờ.|Nに伴う＋N diễn tả hệ quả gắn với sự kiện.
+Xin ý kiến|ご意見を伺う|ごいけんをうかがう|Khiêm nhường ngữ của xin nghe ý kiến|試作品をご覧いただき、ご意見を伺えれば幸いです。|Mong được nghe ý kiến của quý vị sau khi xem mẫu thử.|伺う là khiêm nhường ngữ khi xin nghe hoặc hỏi.
+Nối máy|おつなぎする|おつなぎする|Chuyển cuộc gọi|担当部署へおつなぎしますので、少々お待ちください。|Tôi sẽ chuyển máy đến bộ phận phụ trách, xin vui lòng chờ.|お＋động từ＋する tạo cách nói khiêm nhường lịch sự.
+Xác nhận cho chắc|念のため確認する|ねんのためかくにんする|Kiểm tra để phòng nhầm lẫn|行き違いを防ぐため、納品日を念のため確認します。|Để tránh hiểu lầm, tôi xin xác nhận lại ngày giao hàng.|念のため cho biết kiểm tra thêm nhằm phòng sai sót.
+Triển khai hệ thống|導入を検討する|どうにゅうをけんとうする|Xem xét đưa vào sử dụng|費用対効果を比べて、新システムの導入を検討します。|Sau khi so chi phí và hiệu quả, chúng tôi xem xét triển khai hệ thống mới.|導入する là đưa hệ thống hoặc quy trình vào dùng.
+Xử lý lần lượt|順次対応する|じゅんじたいおうする|Giải quyết theo thứ tự|受付番号の順に、問い合わせへ順次対応します。|Chúng tôi lần lượt xử lý yêu cầu theo số tiếp nhận.|順次 nghĩa là theo thứ tự, lần lượt.
+Đang xem xét|検討中|けんとうちゅう|Chưa quyết định, đang phân tích|来期の販売地域は現在検討中です。|Khu vực bán hàng kỳ tới hiện vẫn đang xem xét.|中 gắn sau danh từ hành động để nói việc đang diễn ra.
+Triển khai nhanh|速やかに実施する|すみやかにじっしする|Thực hiện không chậm trễ|承認を受けたら、変更を速やかに実施します。|Sau khi được duyệt, chúng tôi sẽ nhanh chóng triển khai thay đổi.|速やかに thường dùng trong chỉ thị hoặc cam kết.
+Bất khả kháng|やむを得ない事情|やむをえないじじょう|Lý do không thể tránh|やむを得ない事情により、説明会の日程を変更します。|Do hoàn cảnh bất khả kháng, chúng tôi đổi lịch giới thiệu.|Cụm thường dùng để giải thích thay đổi ngoài dự kiến.`.split('\\n').map(row => row.split('|'));
+const bjtMeaningPool = bjtExpansion.map(row => row[3]);
+for (const [index, [title, term, reading, meaning, example, translation, note]] of bjtExpansion.entries()) {
+  auroraCurriculum.data.bjt.push([term, reading, meaning]);
+  auroraCurriculum.lessons.bjt.push([title, example, translation, note]);
+  const distractors = [7, 19, 31].map(offset => bjtMeaningPool[(index + offset) % bjtMeaningPool.length]).filter(value => value !== meaning);
+  addLabQuestion('bjt', 'meaning-expansion-' + (index + 1), 'vocab', title, example, '',
+    '「' + term + '」の意味に最も近いものはどれですか。', [meaning, ...distractors], translation + ' ' + note);
 }
