@@ -32,7 +32,7 @@ if (!html.includes(dataInit)) throw new Error('BJT script initializer not found'
 html = html.replace(dataInit, "const D=JSON.parse(document.getElementById('bjt-dataset').textContent),KEY='nihongo_bjt_studio_v1',G=JSON.parse(document.getElementById('bjt-grammar-course').textContent);");
 const patternBlock = /function patterns\(\)\{[\s\S]*?(?=function optionShuffle\(q\))/;
 if (!patternBlock.test(html)) throw new Error('Existing BJT grammar tab not found');
-html = html.replace(patternBlock, grammarView + '\\n');
+html = html.replace(patternBlock, grammarView + '\n');
 const standaloneGrammarLink = /<a class="course-tag" href="\.\/bjt-grammar\.html"[^>]*>[\s\S]*?<\/a>/;
 const studyLab = (await readFile('study-lab.html', 'utf8')).replace(standaloneGrammarLink, '<span class="course-tag">BUSINESS JAPANESE · J2</span>');
 await mkdir('public', {recursive: true});
