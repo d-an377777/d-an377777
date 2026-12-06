@@ -1,5 +1,6 @@
 (() => {
-  const key = name => name + '-' + (document.getElementById('n2')?.getAttribute('aria-pressed') === 'true' ? 'n2' : 'bjt');
+  const track = () => document.getElementById('n2')?.getAttribute('aria-pressed') === 'true' ? 'n2' : 'bjt';
+  const key = name => name + '-' + track();
   const read = name => {
     try { return JSON.parse(localStorage.getItem(key(name))) || {}; }
     catch { return {}; }
@@ -28,11 +29,13 @@
     const attempts = Object.values(history).reduce((sum, item) => sum + (Number(item.attempts)||0), 0);
     const correct = Object.values(history).reduce((sum, item) => sum + (Number(item.correct)||0), 0);
     const learned = Object.values(records).filter(item => Number(item.level)>0).length;
+    const total = Number(n('statLearned').dataset[track() + 'Total'] || 0);
     const due = Object.values(records).filter(item => Number(item.level)>0 && Number(item.due)<=Date.now()).length;
     const wrong = Object.values(history).filter(item => item.last===false).length;
     n('statQuestions').textContent = attempts.toLocaleString('vi-VN');
     n('statAccuracy').textContent = attempts ? Math.round(correct/attempts*100)+'%' : '—';
     n('statLearned').textContent = learned.toLocaleString('vi-VN');
+    n('statLearnedHint').textContent = 'trong ' + total.toLocaleString('vi-VN') + ' từ';
     n('statDue').textContent = due.toLocaleString('vi-VN');
     n('statWrong').textContent = wrong.toLocaleString('vi-VN');
     n('statDays').textContent = Array.isArray(completed) ? completed.length : '0';

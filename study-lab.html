@@ -27,7 +27,7 @@
   <div class="stats-grid" aria-live="polite">
     <article><span>Câu đã luyện</span><strong id="statQuestions">0</strong><small>Tổng lượt trả lời</small></article>
     <article><span>Độ chính xác</span><strong id="statAccuracy">—</strong><small>Dựa trên câu luyện</small></article>
-    <article><span>Từ đã thuộc</span><strong id="statLearned">0</strong><small>Flashcard đã ôn</small></article>
+    <article><span>Từ đã thuộc</span><strong id="statLearned">0</strong><small id="statLearnedHint">Từ trong thư viện</small></article>
     <article><span>Đến hạn hôm nay</span><strong id="statDue">0</strong><small>Ôn cách quãng</small></article>
     <article><span>Câu cần xem lại</span><strong id="statWrong">0</strong><small>Làm lại khi sẵn sàng</small></article>
     <article><span>Ngày hoàn thành</span><strong id="statDays">0</strong><small>Trong lộ trình 90 ngày</small></article>
@@ -218,9 +218,11 @@
 <script id="aurora-study-lab">
 const {data, lessons, listening} = auroraCurriculum;
 const importedBjtRows = window.bjtVocabData || [];
+const learnedCard = document.getElementById('statLearned');
+learnedCard.dataset.bjtTotal = data.bjt.length;
+learnedCard.dataset.n2Total = data.n2.length;
 const knownBjtTerms = new Set(data.bjt.map(([term]) => term.normalize('NFKC')));
 const importedMeanings = importedBjtRows.map(row => row[2]);
-let importedBjtCount = 0;
 for (const [index, [term, reading, meaning, example, translation]] of importedBjtRows.entries()) {
   const key = term.trim().normalize('NFKC');
   if (!key || !reading || !meaning || knownBjtTerms.has(key)) continue;
