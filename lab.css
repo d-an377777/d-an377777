@@ -194,3 +194,6 @@ dialog [data-jump] { display: block; width: 100%; text-align: left; margin-top: 
   .overview-head { align-items: flex-start; flex-direction: column; }
   .streak { grid-template-columns: auto auto; }
 }
+#cardExample { margin: 12px 0 5px; font-size: 1.02rem; line-height: 1.75; }
+#cardTranslation { margin: 3px 0 0; font-size: .9rem; }
+#answer > p:first-child { margin-bottom: 4px; }

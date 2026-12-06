@@ -128,7 +128,11 @@
   <div id="card">
     <p id="count"></p>
     <p id="term" lang="ja"></p>
-    <p id="answer" hidden><span id="reading" lang="ja"></span> <span id="meaning"></span></p>
+    <div id="answer" hidden>
+      <p><span id="reading" lang="ja"></span> <span id="meaning"></span></p>
+      <p id="cardExample" class="japanese" lang="ja" hidden></p>
+      <p id="cardTranslation" class="muted" hidden></p>
+    </div>
     <div class="controls">
       <button id="flip" aria-expanded="false" aria-controls="answer">Lật thẻ</button>
       <button id="speak">Nghe</button>
@@ -363,11 +367,15 @@ function renderCards() {
   if (!list.length) return;
   cardIndex = (cardIndex + list.length) % list.length;
   activeCard = list[cardIndex];
-  const [term, reading, meaning] = activeCard;
+  const [term, reading, meaning, example, translation] = activeCard;
   el('count').textContent = 'Thẻ ' + (cardIndex + 1) + '/' + list.length;
   el('term').textContent = term;
   el('reading').textContent = reading;
   el('meaning').textContent = '— ' + meaning;
+  el('cardExample').textContent = example || '';
+  el('cardExample').hidden = !example;
+  el('cardTranslation').textContent = translation || '';
+  el('cardTranslation').hidden = !translation;
   flip(false);
 }
 

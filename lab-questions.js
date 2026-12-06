@@ -133,7 +133,7 @@ for (const [id, title, reading, readingQuestion, readingOptions, readingNote, au
 }
 for (const [track, content] of Object.entries(studyNotes)) {
   const rows = content.split('\n').map(line => line.split('|'));
-  auroraCurriculum.data[track] = rows.map(([, term, kana, meaning]) => [term, kana, meaning]);
+  auroraCurriculum.data[track] = rows.map(([, term, kana, meaning, example, translation]) => [term, kana, meaning, example || '', translation || '']);
   auroraCurriculum.lessons[track] = rows.map(([title, , , , example, translation, note]) => [title, example, translation, note]);
   for (const [index, [title, term, , meaning, example, translation, note]] of rows.entries()) {
     const distractors = [1, 5, 11].map(offset => rows[(index + offset) % rows.length][3]);
@@ -222,7 +222,7 @@ Triển khai nhanh|速やかに実施する|すみやかにじっしする|Thự
 Bất khả kháng|やむを得ない事情|やむをえないじじょう|Lý do không thể tránh|やむを得ない事情により、説明会の日程を変更します。|Do hoàn cảnh bất khả kháng, chúng tôi đổi lịch giới thiệu.|Cụm thường dùng để giải thích thay đổi ngoài dự kiến.`.split('\n').map(row => row.split('|'));
 const bjtMeaningPool = bjtExpansion.map(row => row[3]);
 for (const [index, [title, term, reading, meaning, example, translation, note]] of bjtExpansion.entries()) {
-  auroraCurriculum.data.bjt.push([term, reading, meaning]);
+  auroraCurriculum.data.bjt.push([term, reading, meaning, example, translation]);
   auroraCurriculum.lessons.bjt.push([title, example, translation, note]);
   const distractors = [7, 19, 31].map(offset => bjtMeaningPool[(index + offset) % bjtMeaningPool.length]).filter(value => value !== meaning);
   addLabQuestion('bjt', 'meaning-expansion-' + (index + 1), 'vocab', title, example, '',
