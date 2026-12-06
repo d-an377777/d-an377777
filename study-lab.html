@@ -10,13 +10,10 @@
 <body>
 <div class="topbar">
   <a class="brand" href="./"><span class="brand-mark" lang="ja" aria-hidden="true">日</span> NIHONGO AURORA</a>
-  <div class="track" role="group" aria-label="Kỳ thi">
-    <button id="bjt" aria-pressed="true">BJT J2</button>
-    <button id="n2" aria-pressed="false">JLPT N2</button>
-  </div>
+  <span class="course-tag"><span aria-hidden="true">業</span> KHÓA HỌC BJT J2</span>
 </div>
 <header class="hero">
-  <div><h1 id="labTitle">Luyện BJT J2</h1><p id="labSubtitle">Tiếng Nhật thương mại qua hội thoại, email và thông báo.</p></div>
+  <div><p class="hero-kicker">BUSINESS JAPANESE · J2</p><h1 id="labTitle">Tiếng Nhật<br>trong công việc.</h1><p id="labSubtitle">Luyện cách nghe, đọc và phản hồi tự nhiên trong những tình huống công sở Nhật Bản.</p></div>
   <div class="progress-box"><span>Lộ trình 90 ngày</span><progress id="progress" max="90" value="0" aria-label="Số ngày học đã hoàn thành"></progress><span id="days" role="status"></span></div>
 </header>
 <section class="panel overview" id="learning-overview" aria-labelledby="overviewTitle">
@@ -117,33 +114,49 @@
   <div class="controls"><button id="dayDrill">Làm bài luyện hôm nay</button><button id="complete" class="primary">Hoàn thành ngày này</button></div>
 </section>
 <div id="review" hidden>
-<section id="cards" class="panel">
-  <h2>Flashcard</h2>
-  <div class="controls" role="group" aria-label="Lọc thẻ">
-    <button id="all" aria-pressed="true">Tất cả</button>
-    <button id="due" aria-pressed="false">Đến hạn</button>
-    <button id="wrong" aria-pressed="false">Từ sai</button>
+<section id="cards" class="panel flashcard-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">ÔN TẬP THÔNG MINH</p><h2>Flashcard từ vựng BJT</h2><p class="muted">Nhớ cách đọc, hiểu cách dùng, rồi tự đánh giá để lên lịch ôn.</p><p class="library-count">SỔ TAY CỦA TÔI · <strong id="librarySize">2.274</strong> TỪ</p></div>
+    <span class="library-badge"><span aria-hidden="true">文</span> TỪ VỰNG CÔNG SỞ</span>
   </div>
-  <p id="reviewStatus" class="muted" role="status"></p>
-  <div id="card">
-    <p id="count"></p>
-    <p id="term" lang="ja"></p>
-    <div id="answer" hidden>
-      <p><span id="reading" lang="ja"></span> <span id="meaning"></span></p>
+  <div class="review-toolbar">
+    <div class="controls" role="group" aria-label="Lọc thẻ">
+      <button id="all" aria-pressed="true">Tất cả</button>
+      <button id="due" aria-pressed="false">Đến hạn</button>
+      <button id="wrong" aria-pressed="false">Từ sai</button>
+    </div>
+    <p id="reviewStatus" class="muted" role="status"></p>
+  </div>
+  <div id="card" class="study-card">
+    <div class="card-topline"><span class="card-face-label">MẶT TRƯỚC <span aria-hidden="true">↗</span></span><p id="count"></p></div>
+    <button id="previousCard" class="card-arrow card-arrow-left" aria-label="Thẻ trước">←</button>
+    <div class="card-center">
+      <button id="term" class="term-face" lang="ja" aria-label="Chạm để lật thẻ"></button>
+      <span id="readingHint" class="reading-hint" lang="ja" hidden></span>
+      <p class="card-prompt">Chạm vào thẻ để xem nghĩa</p>
+    </div>
+    <div id="answer" class="card-answer" hidden>
+      <p class="answer-label">NGHĨA &amp; CÁCH DÙNG</p>
+      <p class="answer-meaning"><span id="reading" lang="ja"></span> <span id="meaning"></span></p>
       <p id="cardExample" class="japanese" lang="ja" hidden></p>
       <p id="cardTranslation" class="muted" hidden></p>
     </div>
-    <div class="controls">
-      <button id="flip" aria-expanded="false" aria-controls="answer">Lật thẻ</button>
-      <button id="speak">Nghe</button>
-      <button id="previousCard">Thẻ trước</button>
-      <button id="nextCard">Thẻ sau</button>
-    </div>
-    <div class="controls">
-      <button id="forgot">Chưa thuộc</button>
-      <button id="remembered" class="primary">Đã thuộc</button>
+    <button id="nextCard" class="card-arrow card-arrow-right" aria-label="Thẻ tiếp theo">→</button>
+    <div class="card-grading">
+      <button id="forgot" disabled>× Chưa thuộc</button>
+      <div class="card-score"><strong id="knownCount">0</strong><span>từ đã thuộc</span></div>
+      <button id="remembered" class="primary" disabled>✓ Thuộc rồi</button>
     </div>
   </div>
+  <div class="card-tools" aria-label="Tùy chọn flashcard">
+    <button id="revealReading" aria-pressed="false">Hiện cách đọc</button>
+    <button id="speak" aria-label="Nghe cách đọc tiếng Nhật">♫ Nghe</button>
+    <button id="repeatMode" aria-pressed="true">⟳ Lặp đến khi thuộc</button>
+    <button id="autoplay" aria-pressed="false">▷ Tự chạy</button>
+    <button id="shuffleCards" aria-pressed="false">⤨ Xáo trộn</button>
+    <button id="fullscreenCard" aria-pressed="false">⛶ Toàn màn hình</button>
+  </div>
+  <p class="keyboard-hint">Phím tắt: Space lật · ← → chuyển từ · Z thuộc · X chưa thuộc · R nghe</p>
 </section>
 <section id="game" class="panel">
   <h2>Thử thách phản xạ</h2>
@@ -246,13 +259,19 @@ for (const [index, [term, reading, meaning, example, translation]] of importedBj
 }
 
 const el = id => document.getElementById(id);
-const tracks = {bjt: 'BJT J2', n2: 'JLPT N2'};
+const tracks = {bjt: 'BJT J2'};
 const intervals = [1, 3, 7, 14, 30];
 const dayCount = 90;
-let mode = new URLSearchParams(location.search).get('track') === 'n2' ? 'n2' : 'bjt';
+let mode = 'bjt';
 let day = 1;
 let filter = 'all';
 let cardIndex = 0;
+let repeatMode = true;
+let autoPlayTimer;
+let autoPlayEnabled = false;
+let shuffleEnabled = false;
+let shuffledCards = [];
+let lastCardFilter = 'all';
 let activeCard;
 let game;
 let timer;
@@ -346,21 +365,41 @@ function queues() {
   const now = Date.now();
   return {
     all,
-    due: all.filter(card => !(saved[card[0]]?.due > now)),
+    due: all.filter(card => repeatMode
+      ? (!(saved[card[0]]?.due > now) || saved[card[0]]?.wrong > 0)
+      : !(saved[card[0]]?.due > now)),
     wrong: all.filter(card => saved[card[0]]?.wrong > 0)
   };
 }
 
 function flip(show) {
   el('answer').hidden = !show;
-  el('flip').setAttribute('aria-expanded', show);
-  el('flip').textContent = show ? 'Ẩn đáp án' : 'Lật thẻ';
+  el('term').setAttribute('aria-expanded', show);
+  el('term').setAttribute('aria-label', show ? 'Chạm để ẩn nghĩa' : 'Chạm để lật thẻ');
+  el('forgot').disabled = !show;
+  el('remembered').disabled = !show;
+  el('readingHint').hidden = true;
+  el('revealReading').setAttribute('aria-pressed', 'false');
+  el('revealReading').textContent = 'Hiện cách đọc';
 }
 
 function renderCards() {
   const lists = queues();
-  const list = lists[filter];
-  el('reviewStatus').textContent = lists.due.length + ' thẻ đến hạn · ' + lists.wrong.length + ' từ sai';
+  let list = lists[filter];
+  if (shuffleEnabled) {
+    if (lastCardFilter !== filter) shuffledCards = shuffle(list);
+    else {
+      shuffledCards = shuffledCards.filter(card => list.includes(card));
+      for (const card of list) if (!shuffledCards.includes(card)) shuffledCards.push(card);
+    }
+    list = shuffledCards;
+  }
+  lastCardFilter = filter;
+  const savedRecords = records();
+  const learned = lists.all.filter(card => Number(savedRecords[card[0]]?.level) > 0).length;
+  el('knownCount').textContent = learned.toLocaleString('vi-VN');
+  el('librarySize').textContent = lists.all.length.toLocaleString('vi-VN');
+  el('reviewStatus').textContent = lists.due.length + ' thẻ đến hạn · ' + lists.wrong.length + ' từ cần ôn';
   for (const name of Object.keys(lists)) el(name).setAttribute('aria-pressed', name === filter);
   el('card').hidden = list.length === 0;
   activeCard = undefined;
@@ -562,8 +601,57 @@ for (const name of ['all', 'due', 'wrong']) el(name).onclick = () => {
   cardIndex = 0;
   renderCards();
 };
-el('flip').onclick = () => flip(el('answer').hidden);
-el('speak').onclick = () => speak(el('reading').textContent, 1, el('speak'));
+el('term').onclick = () => flip(el('answer').hidden);
+el('speak').onclick = () => speak(activeCard?.[1] || el('reading').textContent, 1, el('speak'));
+el('revealReading').onclick = () => {
+  const show = el('readingHint').hidden;
+  el('readingHint').hidden = !show;
+  el('revealReading').setAttribute('aria-pressed', show);
+  el('revealReading').textContent = show ? 'Ẩn cách đọc' : 'Hiện cách đọc';
+};
+el('repeatMode').onclick = () => {
+  repeatMode = !repeatMode;
+  el('repeatMode').setAttribute('aria-pressed', repeatMode);
+  el('repeatMode').textContent = repeatMode ? '⟳ Lặp đến khi thuộc' : '⟳ Ôn một lượt';
+  cardIndex = 0;
+  renderCards();
+};
+el('shuffleCards').onclick = () => {
+  shuffleEnabled = !shuffleEnabled;
+  el('shuffleCards').setAttribute('aria-pressed', shuffleEnabled);
+  shuffledCards = [];
+  lastCardFilter = '';
+  cardIndex = 0;
+  renderCards();
+};
+el('autoplay').onclick = () => {
+  autoPlayEnabled = !autoPlayEnabled;
+  el('autoplay').setAttribute('aria-pressed', autoPlayEnabled);
+  el('autoplay').textContent = autoPlayEnabled ? 'Ⅱ Tạm dừng tự chạy' : '▷ Tự chạy';
+  clearInterval(autoPlayTimer);
+  if (autoPlayEnabled) autoPlayTimer = setInterval(() => {
+    if (el('card').hidden) return;
+    if (el('answer').hidden) flip(true);
+    else { cardIndex++; renderCards(); }
+  }, 4200);
+};
+el('fullscreenCard').onclick = async () => {
+  if (!document.fullscreenElement) await el('card').requestFullscreen?.();
+  else await document.exitFullscreen?.();
+};
+document.addEventListener('fullscreenchange', () => {
+  el('fullscreenCard').setAttribute('aria-pressed', String(Boolean(document.fullscreenElement)));
+  el('fullscreenCard').textContent = document.fullscreenElement ? '⛶ Thoát toàn màn hình' : '⛶ Toàn màn hình';
+});
+document.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey || /INPUT|TEXTAREA|SELECT/.test(event.target?.tagName || '')) return;
+  if (event.code === 'Space' && !event.target?.closest?.('button')) { event.preventDefault(); flip(el('answer').hidden); }
+  else if (event.key === 'ArrowLeft') { event.preventDefault(); cardIndex--; renderCards(); }
+  else if (event.key === 'ArrowRight') { event.preventDefault(); cardIndex++; renderCards(); }
+  else if (event.key.toLowerCase() === 'z' && !el('remembered').disabled) grade(true);
+  else if (event.key.toLowerCase() === 'x' && !el('forgot').disabled) grade(false);
+  else if (event.key.toLowerCase() === 'r') el('speak').click();
+});
 el('previousCard').onclick = () => { cardIndex--; renderCards(); };
 el('nextCard').onclick = () => { cardIndex++; renderCards(); };
 el('forgot').onclick = () => grade(false);
