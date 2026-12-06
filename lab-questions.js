@@ -226,5 +226,5 @@ for (const [index, [title, term, reading, meaning, example, translation, note]] 
   auroraCurriculum.lessons.bjt.push([title, example, translation, note]);
   const distractors = [7, 19, 31].map(offset => bjtMeaningPool[(index + offset) % bjtMeaningPool.length]).filter(value => value !== meaning);
   addLabQuestion('bjt', 'meaning-expansion-' + (index + 1), 'vocab', title, example, '',
-    '「' + term + '」の意味に最も近いものはどれですか。', [meaning, ...distractors], translation + ' ' + note);
+    'Từ hoặc cụm 「' + term + '」 phù hợp nhất với nghĩa nào?', [meaning, ...distractors], translation + ' ' + note);
 }
