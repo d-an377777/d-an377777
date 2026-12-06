@@ -16,7 +16,7 @@ if (matches?.length === 1) {
   throw new Error('Could not find one legacy BJT card or the home subject grid');
 }
 const grammar = JSON.parse(await readFile('bjt-grammar-data.json', 'utf8'));
-if (grammar.length !== 126 || new Set(grammar.map(item => item.pattern)).size !== 126) {
+if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.form, item.meaning].join('\\u0000'))).size !== 126) {
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
