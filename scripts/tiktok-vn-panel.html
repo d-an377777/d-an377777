@@ -1,0 +1,155 @@
+<style id="aurora-tiktok-vn-style">
+#tiktokVn { margin:8px 0 12px; padding:0 12px 12px; border-bottom:1px solid var(--quiet-line,#718369); }
+#tiktokVn .trend-top, #tiktokVn .trend-controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px; }
+#tiktokVn .trend-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; max-height:158px; overflow:auto; margin:8px 0; }
+#tiktokVn .trend-list button { text-align:left; font-size:13px; line-height:1.3; padding:7px 8px; overflow-wrap:anywhere; }
+#tiktokVn .trend-list small { display:block; }
+#tiktokVn [aria-pressed=true] { outline:2px solid #d4be8f; outline-offset:-3px; }
+#tiktokVn iframe { display:block; width:100%; height:150px; border:0; border-radius:12px; margin:8px 0; }
+#tiktokVn [hidden] { display:none!important; }
+#tiktokVn a, #tiktokVn p, #tiktokVn .trend-top button { font-size:12px; color:inherit; }
+#tiktokVn p { margin:5px 0; }
+</style>
+<script id="aurora-tiktok-vn">(() => {
+  const refreshInterval = 15 * 60 * 1000;
+  const endpoint = './api/tiktok-vn';
+  function mount() {
+    const dock = document.getElementById('musicDock');
+    const title = dock?.querySelector('.music-title');
+    if (!title || document.getElementById('tiktokVn')) return;
+    const box = document.createElement('section');
+    box.id = 'tiktokVn';
+    box.setAttribute('aria-labelledby', 'tiktokVnTitle');
+    box.innerHTML = `
+      <div class="trend-top"><strong id="tiktokVnTitle">TikTok thịnh hành · Việt Nam</strong>
+      <button type="button" data-trend-refresh>Cập nhật</button></div>
+      <p data-trend-status role="status">Đang tải bảng xếp hạng…</p>
+      <div class="trend-list"></div>
+      <iframe title="Trình phát Apple Music" allow="autoplay; encrypted-media" hidden></iframe>
+      <p data-trend-play-status role="status"></p>
+      <div class="trend-controls" hidden>
+        <a data-trend-soundcloud target="_blank" rel="noopener noreferrer">Tìm trên SoundCloud ↗</a>
+        <a data-trend-apple target="_blank" rel="noopener noreferrer" hidden>Mở Apple Music ↗</a>
+        <button type="button" data-music="fold">Thu gọn</button>
+        <button type="button" data-trend-stop>Dừng</button>
+      </div>
+      <a href="https://kworb.net/charts/tiktok/vn.html" target="_blank" rel="noopener noreferrer">Bảng xếp hạng Kworb ↗</a>`;
+    title.after(box);
+
+    const list = box.querySelector('.trend-list');
+    const status = box.querySelector('[data-trend-status]');
+    const playStatus = box.querySelector('[data-trend-play-status]');
+    const refreshButton = box.querySelector('[data-trend-refresh]');
+    const controls = box.querySelector('.trend-controls');
+    const apple = box.querySelector('[data-trend-apple]');
+    const soundcloud = box.querySelector('[data-trend-soundcloud]');
+    const frame = box.querySelector('iframe');
+    let tracks = [];
+    let selected = null;
+    let request;
+    let checkedAt = 0;
+
+    const trackKey = track => track.artist + ' — ' + track.title;
+    function markSelected() {
+      for (const button of list.children) {
+        button.setAttribute('aria-pressed', String(button.dataset.track === selected));
+      }
+    }
+
+    function stop() {
+      request?.abort();
+      selected = null;
+      frame.removeAttribute('src');
+      frame.hidden = controls.hidden = apple.hidden = true;
+      apple.removeAttribute('href');
+      playStatus.textContent = '';
+      markSelected();
+    }
+
+    async function choose(track) {
+      stop();
+      selected = trackKey(track);
+      markSelected();
+      soundcloud.href = 'https://soundcloud.com/search/sounds?q=' + encodeURIComponent(selected);
+      controls.hidden = false;
+      playStatus.textContent = 'Đang tìm ' + track.title + '…';
+      request = new AbortController();
+      const {signal} = request;
+      try {
+        const response = await fetch(endpoint + '?rank=' + track.rank, {signal});
+        const data = await response.json();
+        if (signal.aborted) return;
+        if (!response.ok) throw new Error(data.error);
+        if (trackKey(data.track) !== selected) {
+          playStatus.textContent = 'Thứ hạng vừa đổi. Hãy chọn lại bài trong danh sách mới.';
+          await refresh();
+          return;
+        }
+        if (!data.player) {
+          playStatus.textContent = 'Apple Music chưa có đúng phiên bản này.';
+          return;
+        }
+        dock.querySelector('[data-sc=stop]')?.click();
+        dock.querySelector('[data-book-action=stop]')?.click();
+        document.getElementById('ambientAudio')?.pause();
+        document.getElementById('ssMusicAudio')?.pause();
+        apple.href = data.player.url;
+        apple.hidden = false;
+        frame.src = data.player.embed;
+        frame.hidden = false;
+        playStatus.textContent = 'Bấm phát trong Apple Music rồi thu gọn để quay lại bài học.';
+      } catch (error) {
+        if (!signal.aborted) playStatus.textContent = 'Chưa mở được trình phát. Bạn có thể tìm bài trên SoundCloud.';
+      }
+    }
+
+    async function refresh() {
+      if (refreshButton.disabled) return;
+      refreshButton.disabled = true;
+      try {
+        const response = await fetch(endpoint, {signal: AbortSignal.timeout(10000)});
+        const data = await response.json();
+        if (!response.ok || !data.tracks?.length) throw new Error();
+        tracks = data.tracks;
+        checkedAt = Date.now();
+        const focusTrack = document.activeElement?.dataset.track;
+        list.replaceChildren(...tracks.map(track => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.track = trackKey(track);
+          button.textContent = track.rank + '. ' + track.title;
+          const artist = document.createElement('small');
+          artist.textContent = track.artist;
+          button.append(artist);
+          button.onclick = () => choose(track);
+          return button;
+        }));
+        markSelected();
+        if (focusTrack) Array.from(list.children).find(button => button.dataset.track === focusTrack)?.focus();
+        const time = new Date(data.fetchedAt).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
+        status.textContent = (data.stale ? 'Bảng gần nhất lúc ' : 'Đã lấy bảng lúc ') + time + ' · Tự cập nhật mỗi 15 phút khi mở';
+      } catch {
+        status.textContent = tracks.length ? 'Đang hiển thị bảng gần nhất. Trang sẽ tự thử lại.' : 'Chưa tải được bảng xếp hạng. Trang sẽ tự thử lại.';
+      } finally {
+        refreshButton.disabled = false;
+      }
+    }
+
+    function refreshIfOpen() {
+      if (dock.dataset.expanded === 'true' && !document.hidden && Date.now() - checkedAt >= refreshInterval) refresh();
+    }
+    refreshButton.onclick = refresh;
+    box.querySelector('[data-trend-stop]').onclick = stop;
+    dock.querySelector('#scLoadForm')?.addEventListener('submit', stop);
+    dock.querySelector('[data-audio-tab=books]')?.addEventListener('click', stop);
+    dock.querySelector('[data-sc=reload]')?.addEventListener('click', stop);
+    dock.querySelector('[data-tiktok-open]')?.addEventListener('click', stop);
+    new MutationObserver(refreshIfOpen).observe(dock, {attributes:true, attributeFilter:['data-expanded']});
+    document.addEventListener('visibilitychange', refreshIfOpen);
+    setInterval(refreshIfOpen, refreshInterval);
+    refreshIfOpen();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
+  else mount();
+})();</script>

@@ -20,7 +20,11 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.32-bjt-integrated-grammar-20261206');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.33-tiktok-vn-20261206');
+const legacyMusic = /<style id="aurora-drive-music-style">[\s\S]*?<\/style>\s*<script id="aurora-drive-music">[\s\S]*?<\/script>/;
+if (!legacyMusic.test(html)) throw new Error('Drive music section not found');
+const tiktokMusic = await readFile('scripts/tiktok-vn-panel.html', 'utf8');
+html = html.replace(legacyMusic, () => tiktokMusic.trimEnd());
 const quickLinks = '<button class="primary" data-go="cards">Ôn flashcard</button><button data-go="lessons">Bắt đầu bài học</button>';
 const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button>';
 if (html.includes(quickLinks)) html = html.replace(quickLinks, upgradedLinks);
