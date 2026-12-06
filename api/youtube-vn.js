@@ -1,4 +1,7 @@
-const source = 'https://yt-trends.sarojmeher.com/vietnam/music';
+const sources = [
+  {url: 'https://chartslist.com/youtube/music/vn/', parser: parseChartsList},
+  {url: 'https://yt-trends.sarojmeher.com/vietnam/music', parser: parseChart},
+];
 const ttl = 15 * 60 * 1000;
 let cached;
 let inflight;
@@ -26,10 +29,24 @@ function parseChart(html) {
   return tracks;
 }
 
+function parseChartsList(html) {
+  const rows = html.matchAll(/<div class="vt"><a href="\/youtube\/video\/([\w-]{11})\/[^"]*"><b>([^<]+)<\/b><\/a><a class="ch"[^>]*><small>([^<]+)<\/small>/gi);
+  const tracks = Array.from(rows, ([, id, title, artist], index) => ({
+    rank: index + 1, id, title: decode(title), artist: decode(artist),
+  })).slice(0, 10);
+  if (tracks.length < 5) throw new Error('Unexpected ChartsList format');
+  return tracks;
+}
+
 async function fetchChart() {
-  const response = await fetch(source, {signal: AbortSignal.timeout(7000)});
-  if (!response.ok) throw new Error('Chart unavailable');
-  cached = {tracks: parseChart(await response.text()), fetchedAt: Date.now()};
+  cached = await Promise.any(sources.map(async ({url, parser}) => {
+    const response = await fetch(url, {
+      headers: {accept: 'text/html', 'user-agent': 'Mozilla/5.0'},
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) throw new Error('Chart unavailable');
+    return {tracks: parser(await response.text()), fetchedAt: Date.now(), source: url};
+  }));
   return cached;
 }
 
