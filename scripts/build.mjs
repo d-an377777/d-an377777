@@ -1,3 +1,4 @@
+import {examQuestions} from '../bjt-exam-bank.mjs';
 import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const index = await readFile('index.html', 'utf8');
@@ -20,13 +21,13 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.37-bjt-drive-audio-20261207');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.38-bjt-exam-center-20261207');
 const legacyMusic = /<style id="aurora-drive-music-style">[\s\S]*?<\/style>\s*<script id="aurora-drive-music">[\s\S]*?<\/script>/;
 if (!legacyMusic.test(html)) throw new Error('Drive music section not found');
 const tiktokSounds = await readFile('scripts/tiktok-vn-panel.html', 'utf8');
 html = html.replace(legacyMusic, () => tiktokSounds.trimEnd());
 const quickLinks = '<button class="primary" data-go="cards">Ôn flashcard</button><button data-go="lessons">Bắt đầu bài học</button>';
-const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 254 track</button>';
+const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 254 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
 if (html.includes(quickLinks)) html = html.replace(quickLinks, upgradedLinks);
 const datasetScript = /(<script id="bjt-dataset" type="application\/json">[\s\S]*?<\/script>)/;
 if (!datasetScript.test(html)) throw new Error('BJT data script not found');
@@ -59,6 +60,29 @@ html = html.replace(bjtAudioNav, "['guide','Đề & tài liệu'],['driveAudio',
 const bjtClose = "function close(){$('bjtApp').hidden=true;";
 if (!html.includes(bjtClose)) throw new Error('BJT close handler not found');
 html = html.replace(bjtClose, "function close(){$('bjtDrivePlayer')?.pause();$('bjtApp').hidden=true;");
+const examView = await readFile('bjt-exam-view.js', 'utf8');
+const bankAnchor = "const bank=[...patternQs,...D.questions,...JSON.parse($('bjt-extra-questions').textContent)]";
+const examNav = "['driveAudio','Nghe BJT'],['lessons','12 bài học']";
+const examRoute = 'home:home,driveAudio:driveAudioView';
+const quizFilter = "(mode==='all'||q.kind===mode)";
+const guideAnchor = "const K='https://www.kanken.or.jp/bjt/',link=";
+for (const location of [bankAnchor, examNav, examRoute, quizFilter, guideAnchor]) {
+  if (html.split(location).length !== 2) throw new Error('BJT exam integration point not found: ' + location);
+}
+if (new Set(examQuestions.map(q => q.id)).size !== examQuestions.length ||
+  examQuestions.some(q => q.options.length !== 4 || new Set(q.options).size !== 4 || !q.options[q.answer])) {
+  throw new Error('Invalid BJT exam questions');
+}
+html = html.replace(bankAnchor, () => bankAnchor.slice(0, -1) + ',...' + JSON.stringify(examQuestions).replace(/<\/script/gi, '<\\/script') + ']')
+  .replace(examNav, "['examCenter','Ôn thi J2']," + examNav)
+  .replace(examRoute, examRoute + ',examCenter:bjtExamView')
+  .replace(quizFilter, "(mode==='all'||q.kind===mode||(mode.startsWith('section:')&&bjtExamSection(q)===mode.slice(8)))")
+  .replace(bjtAudioAnchor, () => examView + '\n' + bjtAudioAnchor)
+  .replaceAll("K+'sample/sample0", "K+'about/level_sample/sample0")
+  .replace(/(K\+'about\/level_sample\/sample0[123])\.html/g, '$1/')
+  .replace("q.options.map((o,i)=>`<p><b>${i+1}. ${esc(o)}:</b> ${esc(q.reasons[i])}</p>`).join('')", "q.options.map((o,i)=>q.reasons[i]?`<p><b>${i+1}. ${esc(o)}:</b> ${esc(q.reasons[i])}</p>`:'').join('')")
+  .replace('Chưa có audio gốc trong đợt này. Giọng đọc trên web là TTS của thiết bị.', 'Mục Nghe BJT phát từ thư mục Drive. Bài tự soạn dùng giọng đọc trên thiết bị.')
+  .replace('không phải đề chính thức. Phần nghe dùng giọng đọc của thiết bị; chưa có dạng nhìn ảnh.', 'phục vụ tự luyện. Phần nghe dùng giọng đọc của thiết bị. Xem mục Ôn thi J2 để luyện đủ 9 dạng.');
 const standaloneGrammarLink = /<a class="course-tag" href="\.\/bjt-grammar\.html"[^>]*>[\s\S]*?<\/a>/;
 const studyLab = (await readFile('study-lab.html', 'utf8')).replace(standaloneGrammarLink, '<span class="course-tag">BUSINESS JAPANESE · J2</span>');
 await mkdir('public', {recursive: true});
