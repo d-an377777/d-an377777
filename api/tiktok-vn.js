@@ -20,15 +20,16 @@ function parseChart(html) {
     const [artist, ...parts] = decode(label).normalize('NFC').split(' - ');
     const title = parts.join(' - ');
     if (!artist || !/\bremix\b/i.test(title)) continue;
-    const song = matchKey(title.split(/\s+-\s+|\s*[([（]/)[0]);
+    const mainTitle = title.split(/\s+-\s+|\s*[([（]/)[0];
+    const hasVietnameseSpelling = /[ăâđêôơư]/iu.test(mainTitle) ||
+      /\p{Script=Latin}\p{M}/u.test(mainTitle.normalize('NFD'));
+    if (!hasVietnameseSpelling || /\p{Script=Han}|\p{Script=Thai}|\p{Script=Hangul}|\p{Script=Katakana}|\p{Script=Hiragana}/u.test(mainTitle)) continue;
+    const song = matchKey(mainTitle);
     if (songs.has(song)) continue;
     songs.add(song);
     tracks.push({artist, title, chartRank: Number(chartRank)});
   }
-  if (tracks.length < 5) throw new Error('Unexpected remix chart format');
-  // Prefer Vietnamese releases in the opening group while keeping other charted remixes available.
-  const vietnamese = track => /[ăâđêôơưà-ỹ]/iu.test(track.title + track.artist);
-  tracks.sort((a, b) => Number(vietnamese(b)) - Number(vietnamese(a)) || a.chartRank - b.chartRank);
+  if (!tracks.length) throw new Error('No Vietnamese remixes found');
   return tracks.slice(0, 25).map((track, index) => ({...track, rank: index + 1}));
 }
 

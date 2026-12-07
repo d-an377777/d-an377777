@@ -24,7 +24,7 @@
     box.id = 'tiktokVn';
     box.setAttribute('aria-labelledby', 'tiktokVnTitle');
     box.innerHTML = `
-      <div class="trend-top"><strong id="tiktokVnTitle">TikTok Remix · Việt Nam</strong>
+      <div class="trend-top"><strong id="tiktokVnTitle">Remix nhạc trẻ Việt · TikTok</strong>
       <button type="button" data-trend-refresh>Đổi danh sách</button></div>
       <p data-trend-status role="status">Đang tải bảng xếp hạng…</p>
       <div class="trend-list"></div>
@@ -48,7 +48,8 @@
     const tiktok = box.querySelector('[data-trend-tiktok]');
     const frame = box.querySelector('iframe');
     let tracks = [];
-    let group = 0;
+    let visible = [];
+    const shown = new Set();
     const groupSize = 5;
     let selected = null;
     let request;
@@ -108,6 +109,45 @@
       }
     }
 
+    function selectTracks(advance) {
+      const current = new Set(visible.map(trackKey));
+      const retained = advance ? [] : tracks.filter(track => current.has(trackKey(track)));
+      if (advance && tracks.every(track => shown.has(trackKey(track)))) shown.clear();
+      const remaining = tracks.filter(track => !current.has(trackKey(track)));
+      const fresh = remaining.filter(track => !shown.has(trackKey(track)));
+      const alternatives = remaining.filter(track => shown.has(trackKey(track)));
+      const next = [...retained, ...fresh, ...alternatives].slice(0, groupSize);
+      if (next.length) visible = next;
+      for (const track of visible) shown.add(trackKey(track));
+      return advance && visible.some(track => !current.has(trackKey(track)));
+    }
+
+    function renderTracks() {
+      list.scrollTop = 0;
+      const focusTrack = document.activeElement?.dataset.track;
+      const items = visible.map(track => {
+        const item = document.createElement('div');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.track = trackKey(track);
+        button.textContent = track.title;
+        const artist = document.createElement('small');
+        artist.textContent = track.artist;
+        button.append(artist);
+        button.onclick = () => choose(track);
+        const direct = document.createElement('a');
+        direct.href = 'https://www.tiktok.com/search?q=' + encodeURIComponent(track.title + ' ' + track.artist);
+        direct.target = '_blank';
+        direct.rel = 'noopener noreferrer';
+        direct.textContent = 'Tìm trên TikTok ↗';
+        item.append(button, direct);
+        return item;
+      });
+      list.replaceChildren(...items);
+      markSelected();
+      if (focusTrack) Array.from(list.querySelectorAll('button[data-track]')).find(button => button.dataset.track === focusTrack)?.focus();
+    }
+
     async function refresh(advance = false) {
       if (refreshButton.disabled) return;
       refreshButton.disabled = true;
@@ -116,36 +156,18 @@
         const data = await response.json();
         if (!response.ok || !data.tracks?.length) throw new Error();
         tracks = data.tracks;
-        const groupCount = Math.ceil(tracks.length / groupSize);
-        group = advance ? (group + 1) % groupCount : Math.min(group, groupCount - 1);
-        const visible = tracks.slice(group * groupSize, (group + 1) * groupSize);
+        const switched = selectTracks(advance);
         checkedAt = Date.now();
-        list.scrollTop = 0;
-        const focusTrack = document.activeElement?.dataset.track;
-        list.replaceChildren(...visible.map(track => {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.dataset.track = trackKey(track);
-          button.textContent = track.rank + '. ' + track.title;
-          const artist = document.createElement('small');
-          artist.textContent = track.song?.title || track.artist;
-          button.append(artist);
-          button.onclick = () => choose(track);
-          const item = document.createElement('div');
-          const direct = document.createElement('a');
-          direct.href = 'https://www.tiktok.com/search?q=' + encodeURIComponent(track.title + ' ' + track.artist);
-          direct.target = '_blank';
-          direct.rel = 'noopener noreferrer';
-          direct.textContent = 'Tìm trên TikTok ↗';
-          item.append(button, direct);
-          return item;
-        }));
-        markSelected();
-        if (focusTrack) Array.from(list.querySelectorAll('button[data-track]')).find(button => button.dataset.track === focusTrack)?.focus();
+        renderTracks();
         const time = new Date(data.fetchedAt).toLocaleTimeString('vi-VN', {hour:'2-digit', minute:'2-digit'});
-        status.textContent = (data.stale ? 'Bảng gần nhất lúc ' : 'Đã lấy bảng lúc ') + time + ' · Nhóm ' + (group + 1) + '/' + groupCount + ' · Tự kiểm tra mỗi 15 phút';
+        status.textContent = (switched ? 'Đã đổi danh sách · ' : '') +
+          (data.stale ? 'Bảng gần nhất lúc ' : 'Bảng tải lúc ') + time + ' · Tự kiểm tra mỗi 15 phút';
       } catch {
-        status.textContent = tracks.length ? 'Đang hiển thị bảng gần nhất. Trang sẽ tự thử lại.' : 'Chưa tải được bảng xếp hạng. Trang sẽ tự thử lại.';
+        if (advance && tracks.length) {
+          selectTracks(true);
+          renderTracks();
+        }
+        status.textContent = tracks.length ? 'Đang dùng bảng gần nhất. Trang sẽ tự thử lại.' : 'Chưa tải được bảng xếp hạng. Trang sẽ tự thử lại.';
       } finally {
         refreshButton.disabled = false;
       }
