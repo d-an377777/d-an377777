@@ -16,3 +16,4 @@ function cardsPage(){
  <button class="deck-start" data-deck="start" ${ready.length?'':'disabled'}>${ready.length?`Bắt đầu · ${window.AURORA_FC.size===0?ready.length:Math.min(window.AURORA_FC.size,ready.length)} thẻ →`:note&&!all.length?'Sổ tay chưa có thẻ nào':'Không có thẻ phù hợp bộ lọc'}</button></section>
  <details class="fc-extra-decks"><summary>Bộ luyện bổ trợ</summary><div class="course-actions"><button data-deck="hira">Hiragana</button><button data-deck="kata">Katakana</button><button data-deck="fv">Từ trọng tâm N2</button><button data-deck="fg">Mẫu câu trọng tâm N2</button></div></details></div>`;
 }
+
