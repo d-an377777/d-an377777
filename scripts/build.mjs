@@ -110,6 +110,9 @@ html=html.replace(oldPatterns,bjtPatternView);
 const coursePage=/function cardsPage\(\)\{[\s\S]*?(?=function kanaCards\(kata\)\{)/;
 if(!coursePage.test(html))throw new Error('Flashcard library page not found');
 html=html.replace(coursePage,libraryView+'\n');
+const sizeHandlerOld="root.addEventListener('change',e=>{const k=e.target.dataset.ds;if(!k)return;if(k==='size')window.AURORA_FC.size=+e.target.value;else DS[k]=k==='unit'?+e.target.value:e.target.value;cardsPage()});";
+if(!html.includes(sizeHandlerOld))throw new Error('Flashcard library size handler not found');
+html=html.replace(sizeHandlerOld,sizeHandlerOld.replace("window.AURORA_FC.size=+e.target.value","window.AURORA_FC.size=e.target.value==='all'?0:Number(e.target.value)"));
 const deckButtonHandler="if(b.dataset.deck||b.dataset.deckLevel){deckClick(b);return}";
 if(!html.includes(deckButtonHandler))throw new Error('Flashcard click dispatcher not found');
 html=html.replace(deckButtonHandler,"if(b.dataset.deck||b.dataset.deckLevel||b.dataset.deckType){deckClick(b);return}");
@@ -152,4 +155,5 @@ await writeFile('public/study-lab.html', studyLab);
 await mkdir('public', {recursive: true});
 await writeFile('public/index.html', html);
 await Promise.all(['lab.css', 'lab-questions.js', 'lab-practice.js', 'lab-progress.js', 'aurora-offline-sw.js', 'bjt-vocabulary-01.js', 'bjt-vocabulary-02.js', 'bjt-vocabulary-03.js', 'bjt-vocabulary-04.js', 'bjt-vocabulary-05.js', 'bjt-vocabulary-06.js', 'bjt-vocabulary-07.js', 'bjt-vocabulary-08.js', 'bjt-vocabulary-09.js', 'bjt-vocabulary-10.js', 'bjt-vocabulary-11.js', 'bjt-vocabulary-12.js', 'bjt-vocabulary-13.js', 'bjt-vocabulary-14.js', 'bjt-vocabulary-15.js', 'bjt-vocabulary-16.js', 'bjt-vocabulary-17.js', 'bjt-vocabulary-18.js', 'bjt-vocabulary-19.js', 'bjt-vocabulary-20.js', 'bjt-vocabulary-21.js', 'bjt-vocabulary-22.js', 'bjt-vocabulary-23.js'].map(file => copyFile(file, 'public/' + file)));
+
 
