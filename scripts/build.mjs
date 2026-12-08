@@ -22,6 +22,12 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
 let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.42-bjt-vivid-dedupe-20261208');
+const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
+const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
+const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
+if (themeStart < 0 || themeEnd < 0) throw new Error('Old muted BJT palette not found');
+const vividBjtPalette = '#bjtApp{--bg:#081b24!important;--panel:#102d38!important;--line:#28606a!important;--ink:#effbf8!important;--muted:#b8d3ce!important;--accent:#48dfbd!important;background:radial-gradient(ellipse at 88% 0%,#14504a88 0,transparent 34%),radial-gradient(ellipse at 0% 48%,#143c5a55 0,transparent 42%),#081b24!important}#bjtApp .top{background:linear-gradient(100deg,#0a202af5,#10333af5)!important;border-color:#28606a!important}#bjtApp .hero{background:linear-gradient(125deg,#10453e,#123748 58%,#302c4c)!important;border-color:#3d8e7a!important}#bjtApp button{background:#123440!important;border-color:#28606a!important}#bjtApp button.primary{background:linear-gradient(115deg,#42dbb7,#8ee3b2)!important;color:#082721!important;border-color:#6ce8c6!important}#bjtApp .card,#bjtApp .callout,#bjtApp .word,#bjtApp .pattern{border-color:#356b72!important;background:linear-gradient(145deg,#123641,#102934)!important}#bjtApp .tag,#bjtApp .hero .tag{color:#ffc85a!important}#bjtApp .metric{color:#ffe09a!important}#bjtApp .callout{background:linear-gradient(100deg,#493b1e88,#183b3b)!important}#bjtApp th{background:#16414a!important;color:#e9fbf5!important}#bjtApp .explain{border-color:#48a98f!important;background:linear-gradient(135deg,#153d38,#183443)!important}.app-footer{color:#a8c9be}';
+html = html.slice(0, themeStart) + vividBjtPalette + html.slice(themeEnd + oldBjtThemeEnd.length);
 const legacyMusic = /<style id="aurora-drive-music-style">[\s\S]*?<\/style>\s*<script id="aurora-drive-music">[\s\S]*?<\/script>/;
 if (!legacyMusic.test(html)) throw new Error('Drive music section not found');
 html = html.replace(legacyMusic, '');
