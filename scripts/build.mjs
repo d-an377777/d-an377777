@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.43-bjt-vivid-dedupe-20261208');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.44-bjt-vivid-dedupe-20261208');
 const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
 const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
 const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
@@ -44,6 +44,9 @@ const tiktokTab = '<button type="button" data-tiktok-open>TikTok Nhật</button>
 if (!html.includes(tiktokTab)) throw new Error('TikTok tab not found');
 html = html.replace(tiktokTab, '');
 html = html.replace('</head>', '<style id="aurora-soundcloud-search-style">#scSearchForm{margin:0 0 12px}#scSearchForm label{display:block;font-size:11px;color:var(--quiet-muted);margin-bottom:6px}.sc-search-hint{display:block;margin-top:5px;color:var(--quiet-muted);font-size:10px;line-height:1.5}</style></head>');
+const duplicateCardShortcut = '<button class="primary" data-go="cards">Ôn flashcard</button>';
+if (html.split(duplicateCardShortcut).length !== 2) throw new Error('Duplicate BJT flashcard shortcut not found');
+html = html.replace(duplicateCardShortcut, '');
 const quickLinks = '<button class="primary" data-go="lessons">Bắt đầu bài học</button>';
 const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 254 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
 if (html.includes(quickLinks)) html = html.replace(quickLinks, upgradedLinks);
