@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.39-vpop-remix-20261207');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.40-flashcard-library-20261208');
 const legacyMusic = /<style id="aurora-drive-music-style">[\s\S]*?<\/style>\s*<script id="aurora-drive-music">[\s\S]*?<\/script>/;
 if (!legacyMusic.test(html)) throw new Error('Drive music section not found');
 const tiktokSounds = await readFile('scripts/tiktok-vn-panel.html', 'utf8');
@@ -126,7 +126,7 @@ const actionOld="if(a.fc==='close')close();else if(a.fc==='flip')flip();else if(
 const actionNew="if(a.fc==='close')close();else if(a.fc==='flip')flip();else if(a.fc==='rate')rate(a.v);else if(a.fc==='prev')move(-1);else if(a.fc==='next')move(1);else if(a.fc==='speak')speak();";
 if(!html.includes(actionOld))throw new Error('Flashcard action handler not found');html=html.replace(actionOld,actionNew);
 html=html.replace(/function draw\(fresh\)\{[\s\S]*?(?=function summary\(\)\{)/,modalDraw+'\n');
-html=html.replace(/<div class="fc-sub"><button data-fc="undo" \$\{s\.history\.length\?'' : 'disabled'\}>↶ Hoàn tác<\/button><button data-fc="close">Đóng<\/button><\/div>/g,'<div class="fc-sub"><button data-fc="close">Đóng</button></div>');
+html=html.replace(/<div class="fc-sub"><button data-fc="undo"[^>]*>↶ Hoàn tác<\/button><button data-fc="close">Đóng<\/button><\/div>/g,'<div class="fc-sub"><button data-fc="close">Đóng</button></div>');
 html=html.replace("else if(s.flipped&&(k==='1'||k==='arrowleft')){e.preventDefault();rate('again')}","else if(k==='arrowleft'){e.preventDefault();move(-1)}else if(s.flipped&&k==='1'){e.preventDefault();rate('again')}");
 html=html.replace("else if(s.flipped&&(k==='3'||k==='arrowright')){e.preventDefault();rate('good')}","else if(k==='arrowright'){e.preventDefault();move(1)}else if(s.flipped&&k==='3'){e.preventDefault();rate('good')}");
 html=html.replace("else if(k==='s')speak();else if(k==='u'||k==='z')undo();else if(!s.flipped&&k==='arrowright')skip();","else if(k==='s')speak();");
