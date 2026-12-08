@@ -21,10 +21,9 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.42-bjt-flashcard-dedup-20261208');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.41-soundcloud-search-20261208');
 const legacyMusic = /<style id="aurora-drive-music-style">[\s\S]*?<\/style>\s*<script id="aurora-drive-music">[\s\S]*?<\/script>/;
 if (!legacyMusic.test(html)) throw new Error('Drive music section not found');
-html = html.replace(legacyMusic, '');
 const soundcloudSearch = '<form id="scSearchForm" action="https://soundcloud.com/search/sounds" method="get" target="_blank"><label for="scSearchQuery">Tìm bài hát hoặc nghệ sĩ</label><div class="sc-input-row"><input id="scSearchQuery" name="q" type="search" placeholder="Tên bài hát, nghệ sĩ..." autocomplete="off" required><button type="submit">Tìm</button></div><small class="sc-search-hint">Chọn bài ở kết quả, sao chép link rồi dán bên dưới để phát ngay trên web.</small></form>';
 const scLoadForm = '<form id="scLoadForm">';
 if (!html.includes(scLoadForm)) throw new Error('SoundCloud player form not found');
@@ -33,17 +32,9 @@ const tiktokTab = '<button type="button" data-tiktok-open>TikTok Nhật</button>
 if (!html.includes(tiktokTab)) throw new Error('TikTok tab not found');
 html = html.replace(tiktokTab, '');
 html = html.replace('</head>', '<style id="aurora-soundcloud-search-style">#scSearchForm{margin:0 0 12px}#scSearchForm label{display:block;font-size:11px;color:var(--quiet-muted);margin-bottom:6px}.sc-search-hint{display:block;margin-top:5px;color:var(--quiet-muted);font-size:10px;line-height:1.5}</style></head>');
-const oldQuickLinks = '<button class="primary" data-go="cards">Ôn flashcard</button><button data-go="lessons">Bắt đầu bài học</button>';
-const quickLinks = '<button data-go="lessons">Bắt đầu bài học</button>';
+const quickLinks = '<button class="primary" data-go="cards">Ôn flashcard</button><button data-go="lessons">Bắt đầu bài học</button>';
 const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 254 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
-if (!html.includes(oldQuickLinks)) throw new Error('Duplicate BJT flashcard quick link not found');
-html = html.replace(oldQuickLinks, upgradedLinks);
-const bjtFlashTab = "['home','Lộ trình'],['cards','Flashcard'],";
-if (!html.includes(bjtFlashTab)) throw new Error('Duplicate BJT flashcard tab not found');
-html = html.replace(bjtFlashTab, "['home','Lộ trình'],");
-const oldBjtDeckEntry = "case'bjt':root.hidden=true;nav.setAttribute('aria-current','false');window.BJT_STUDIO.open();document.querySelector('#bjtNav [data-tab=cards]')?.click();break";
-if (!html.includes(oldBjtDeckEntry)) throw new Error('BJT flashcard route not found');
-html = html.replace(oldBjtDeckEntry, "case'bjt':root.hidden=true;nav.setAttribute('aria-current','false');window.BJT_STUDIO.open();break");
+if (html.includes(quickLinks)) html = html.replace(quickLinks, upgradedLinks);
 const datasetScript = /(<script id="bjt-dataset" type="application\/json">[\s\S]*?<\/script>)/;
 if (!datasetScript.test(html)) throw new Error('BJT data script not found');
 html = html.replace(datasetScript, (_, dataset) => dataset + '<script id="bjt-grammar-course" type="application/json">' + JSON.stringify(grammar).replace(/<\/script/gi, '<\\/script') + '</script>');
@@ -70,7 +61,7 @@ for (const location of [bjtAudioNav, bjtAudioRoute, bjtAudioAnchor]) {
 }
 html = html.replace(datasetScript, (_, dataset) => dataset + '<script id="bjt-drive-audio" type="application/json">' + JSON.stringify(driveAudio).replace(/<\/script/gi, '<\\/script') + '</script>');
 html = html.replace(bjtAudioNav, "['guide','Đề & tài liệu'],['driveAudio','Nghe BJT'],['lessons','12 bài học']")
-  .replace(bjtAudioRoute, 'guide:guideView,home:home,driveAudio:driveAudioView')
+  .replace(bjtAudioRoute, 'home:home,driveAudio:driveAudioView')
   .replace(bjtAudioAnchor, () => audioView + '\n' + bjtAudioAnchor);
 const bjtClose = "function close(){$('bjtApp').hidden=true;";
 if (!html.includes(bjtClose)) throw new Error('BJT close handler not found');
@@ -161,7 +152,8 @@ const chapterOptionsOld = "${opt([[-1,'Tất cả'],...D.chapters.map((c,i)=>[i,
 const chapterOptionsNew = "${deck.type==='patterns'?opt([[-1,'Tất cả'],...Array.from({length:22},(_,i)=>[i+1,'Chương '+(i+1)+' · '+(G.find(g=>g.chapter===i+1)?.title||'')])],deck.chapter):opt([[-1,'Tất cả'],...D.chapters.map((c,i)=>[i,(i+1)+'. '+c[0]])],deck.chapter)}";
 if(!html.includes(chapterOptionsOld))throw new Error('BJT flashcard chapter selector not found');
 html=html.replace(chapterOptionsOld,chapterOptionsNew);
-html=html.replace('</head>','<style id="flashcard-library-style">'+libraryCss+'</style></head>');
+const vividTheme='<style id="aurora-bjt-vivid-theme">#bjtApp{--bg:#081b24;--panel:#102d38;--line:#28606a;--ink:#effbf8;--muted:#b8d3ce;--accent:#48dfbd;--aurora-gold:#ffc85a;background:radial-gradient(ellipse at 88% 0%,#14504a88 0,transparent 34%),radial-gradient(ellipse at 0% 48%,#143c5a55 0,transparent 42%),var(--bg)}#bjtApp .top{background:linear-gradient(100deg,#0a202af5,#10333af5);border-color:#28606a}#bjtApp .nav button{background:#123440;border-color:#245560}#bjtApp .nav button[aria-selected=true]{color:#062822;background:linear-gradient(120deg,#48dfbd,#94e7bd);border-color:#77edce;box-shadow:0 4px 18px #48dfbd33}#bjtApp .hero{background:linear-gradient(125deg,#10453e,#123748 58%,#302c4c);border-color:#3d8e7a;box-shadow:0 14px 40px #04131966}#bjtApp .card{background:linear-gradient(145deg,#123641,#102934);border-color:#285664;box-shadow:0 8px 24px #04151d55}#bjtApp .card:nth-child(3n+2){background:linear-gradient(145deg,#173745,#132b39)}#bjtApp .primary{background:linear-gradient(115deg,#42dbb7,#8ee3b2);color:#082721;border-color:#6ce8c6;box-shadow:0 5px 16px #42dbb733}#bjtApp .tag,#bjtApp .hero .tag{color:var(--aurora-gold)}#bjtApp .metric{color:#ffe09a}#bjtApp .callout{border-color:var(--aurora-gold);background:linear-gradient(100deg,#493b1e88,#183b3b)}#bjtApp .nav button:focus-visible,#bjtApp button:focus-visible,#bjtApp input:focus-visible,#bjtApp select:focus-visible,#bjtApp textarea:focus-visible{outline-color:var(--aurora-gold)}#bjtApp .schedule .current{outline-color:var(--aurora-gold)}#bjtApp .table-scroll{border-radius:12px}#bjtApp th{background:#16414a;color:#e9fbf5}#bjtApp .explain{border-color:#48a98f;background:linear-gradient(135deg,#153d38,#183443)}#bjtApp .nav button:hover,#bjtApp .card:hover{border-color:#56d8bb}</style>';
+html=html.replace('</head>',vividTheme+'<style id="flashcard-library-style">'+libraryCss+'</style></head>');
 await mkdir('public', {recursive: true});
 await writeFile('public/index.html', html);
 await writeFile('public/study-lab.html', studyLab);
