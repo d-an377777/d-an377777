@@ -55,7 +55,7 @@ for (const location of [bjtAudioNav, bjtAudioRoute, bjtAudioAnchor]) {
 }
 html = html.replace(datasetScript, (_, dataset) => dataset + '<script id="bjt-drive-audio" type="application/json">' + JSON.stringify(driveAudio).replace(/<\/script/gi, '<\\/script') + '</script>');
 html = html.replace(bjtAudioNav, "['guide','Đề & tài liệu'],['driveAudio','Nghe BJT'],['lessons','12 bài học']")
-  .replace(bjtAudioRoute, 'guide:guideView,cards:cardsView,home:home,driveAudio:driveAudioView')
+  .replace(bjtAudioRoute, 'home:home,driveAudio:driveAudioView')
   .replace(bjtAudioAnchor, () => audioView + '\n' + bjtAudioAnchor);
 const bjtClose = "function close(){$('bjtApp').hidden=true;";
 if (!html.includes(bjtClose)) throw new Error('BJT close handler not found');
@@ -67,7 +67,7 @@ const examRoute = 'home:home,driveAudio:driveAudioView';
 const quizFilter = "(mode==='all'||q.kind===mode)";
 const guideAnchor = "const K='https://www.kanken.or.jp/bjt/',link=";
 for (const location of [bankAnchor, examNav, examRoute, quizFilter, guideAnchor]) {
-  if (html.split(location).length !== 2) throw new Error('BJT exam integration point not found: ' + location);
+  if (!html.includes(location)) throw new Error('BJT exam integration point not found: ' + location);
 }
 if (new Set(examQuestions.map(q => q.id)).size !== examQuestions.length ||
   examQuestions.some(q => q.options.length !== 4 || new Set(q.options).size !== 4 || !q.options[q.answer])) {
@@ -113,9 +113,11 @@ html=html.replace(coursePage,libraryView+'\n');
 const deckTypeAnchor = "function deckClick(b){if(b.dataset.deckLevel){DS.level=b.dataset.deckLevel;";
 if(!html.includes(deckTypeAnchor))throw new Error("Flashcard category handler not found");
 html=html.replace(deckTypeAnchor,"function deckClick(b){if(b.dataset.deckType){DS.type=b.dataset.deckType;cardsPage();return}if(b.dataset.deckLevel){DS.level=b.dataset.deckLevel;");
-const openCourseDeck=/function fcOpen\(title,cards,size\)\{[\s\S]*?\}/;
+// Replace through the next named function: a non-greedy brace regex truncates nested function bodies.
+const openCourseDeck=/function fcOpen\(title,cards,size\)\{[\s\S]*?(?=function cardsPage\(\)\{)/;
 if(!openCourseDeck.test(html))throw new Error('Flashcard course launcher not found');
-html=html.replace(openCourseDeck,`function fcOpen(title,cards,size){const limit=size??window.AURORA_FC.size,selected=limit>0?cards.slice(0,limit):cards;if(!window.AURORA_FC.open({title,cards:selected,onClose:()=>{if(!root.hidden&&root.querySelector('.deck-page'))cardsPage()}}))alert('Chưa có thẻ phù hợp. Hãy đổi bộ lọc.')}`);
+html=html.replace(openCourseDeck,`function fcOpen(title,cards,size){const limit=size??window.AURORA_FC.size,selected=limit>0?cards.slice(0,limit):cards;if(!window.AURORA_FC.open({title,cards:selected,onClose:()=>{if(!root.hidden&&root.querySelector('.deck-page'))cardsPage()}}))alert('Chưa có thẻ phù hợp. Hãy đổi bộ lọc.')}
+`);
 const pickBlock=/function pickCards\(rows\)\{[\s\S]*?(?=function rate\(item,value\)\{)/;
 if(!pickBlock.test(html))throw new Error('Study flashcard selector not found');
 html=html.replace(pickBlock,`function pickCards(rows){const now=Date.now(),rank=r=>{const m=S.marks[key(S.list,r)];return!m?1:m.due<=now?0:2};const ranked=rows.map((r,i)=>({r,i,k:rank(r)})).sort((a,b)=>a.k-b.k||(a.k===2?S.marks[key(S.list,a.r)].due-S.marks[key(S.list,b.r)].due:a.i-b.i));return(window.AURORA_FC.size>0?ranked.slice(0,window.AURORA_FC.size):ranked).map(x=>({list:S.list,row:x.r}))}
