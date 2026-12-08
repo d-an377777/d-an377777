@@ -21,11 +21,17 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.40-flashcard-library-20261208');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.41-soundcloud-search-20261208');
 const legacyMusic = /<style id="aurora-drive-music-style">[\s\S]*?<\/style>\s*<script id="aurora-drive-music">[\s\S]*?<\/script>/;
 if (!legacyMusic.test(html)) throw new Error('Drive music section not found');
-const tiktokSounds = await readFile('scripts/tiktok-vn-panel.html', 'utf8');
-html = html.replace(legacyMusic, () => tiktokSounds.trimEnd());
+const soundcloudSearch = '<form id="scSearchForm" action="https://soundcloud.com/search/sounds" method="get" target="_blank"><label for="scSearchQuery">Tìm bài hát hoặc nghệ sĩ</label><div class="sc-input-row"><input id="scSearchQuery" name="q" type="search" placeholder="Tên bài hát, nghệ sĩ..." autocomplete="off" required><button type="submit">Tìm</button></div><small class="sc-search-hint">Chọn bài ở kết quả, sao chép link rồi dán bên dưới để phát ngay trên web.</small></form>';
+const scLoadForm = '<form id="scLoadForm">';
+if (!html.includes(scLoadForm)) throw new Error('SoundCloud player form not found');
+html = html.replace(scLoadForm, soundcloudSearch + scLoadForm);
+const tiktokTab = '<button type="button" data-tiktok-open>TikTok Nhật</button>';
+if (!html.includes(tiktokTab)) throw new Error('TikTok tab not found');
+html = html.replace(tiktokTab, '');
+html = html.replace('</head>', '<style id="aurora-soundcloud-search-style">#scSearchForm{margin:0 0 12px}#scSearchForm label{display:block;font-size:11px;color:var(--quiet-muted);margin-bottom:6px}.sc-search-hint{display:block;margin-top:5px;color:var(--quiet-muted);font-size:10px;line-height:1.5}</style></head>');
 const quickLinks = '<button class="primary" data-go="cards">Ôn flashcard</button><button data-go="lessons">Bắt đầu bài học</button>';
 const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 254 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
 if (html.includes(quickLinks)) html = html.replace(quickLinks, upgradedLinks);
@@ -155,5 +161,6 @@ await writeFile('public/study-lab.html', studyLab);
 await mkdir('public', {recursive: true});
 await writeFile('public/index.html', html);
 await Promise.all(['lab.css', 'lab-questions.js', 'lab-practice.js', 'lab-progress.js', 'aurora-offline-sw.js', 'bjt-vocabulary-01.js', 'bjt-vocabulary-02.js', 'bjt-vocabulary-03.js', 'bjt-vocabulary-04.js', 'bjt-vocabulary-05.js', 'bjt-vocabulary-06.js', 'bjt-vocabulary-07.js', 'bjt-vocabulary-08.js', 'bjt-vocabulary-09.js', 'bjt-vocabulary-10.js', 'bjt-vocabulary-11.js', 'bjt-vocabulary-12.js', 'bjt-vocabulary-13.js', 'bjt-vocabulary-14.js', 'bjt-vocabulary-15.js', 'bjt-vocabulary-16.js', 'bjt-vocabulary-17.js', 'bjt-vocabulary-18.js', 'bjt-vocabulary-19.js', 'bjt-vocabulary-20.js', 'bjt-vocabulary-21.js', 'bjt-vocabulary-22.js', 'bjt-vocabulary-23.js'].map(file => copyFile(file, 'public/' + file)));
+
 
 
