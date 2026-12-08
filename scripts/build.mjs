@@ -85,6 +85,55 @@ html = html.replace(bankAnchor, () => bankAnchor.slice(0, -1) + ',...' + JSON.st
   .replace('không phải đề chính thức. Phần nghe dùng giọng đọc của thiết bị; chưa có dạng nhìn ảnh.', 'phục vụ tự luyện. Phần nghe dùng giọng đọc của thiết bị. Xem mục Ôn thi J2 để luyện đủ 9 dạng.');
 const standaloneGrammarLink = /<a class="course-tag" href="\.\/bjt-grammar\.html"[^>]*>[\s\S]*?<\/a>/;
 const studyLab = (await readFile('study-lab.html', 'utf8')).replace(standaloneGrammarLink, '<span class="course-tag">BUSINESS JAPANESE · J2</span>');
+const modalFunctions = await readFile('flashcard-modal-functions.js', 'utf8');
+const modalDraw = await readFile('flashcard-modal-draw.js', 'utf8');
+const libraryView = await readFile('flashcard-library-view.js', 'utf8');
+const libraryCss = await readFile('flashcard-library.css', 'utf8');
+const bjtPatternView = await readFile('flashcard-bjt-patterns.js', 'utf8');
+const grammarDataBlock = /let vocab=uniq\\(vs\\.flatMap\\(source\\),'kanji'\\),grammar=gs===null\\?[\\s\\S]*?:source\\(gs\\)\\.filter\\(g=>g\\.grammar&&g\\.meaningVN&&g\\.meaningVN!=='~'\\);/;
+const replacementGrammar = `let vocab=uniq(vs.flatMap(source),'kanji'),grammar;
+if(gs===null){
+ const courseGrammar=JSON.parse(document.getElementById('bjt-grammar-course').textContent);
+ const cleanGrammar=x=>String(x||'').normalize('NFKC').replace(/[〜～\\s・]/g,'');
+ const byForm=new Map();
+ for(const item of courseGrammar){const k=cleanGrammar(item.pattern),entry={grammar:item.pattern,meaningVN:item.meaning,structure:item.form,example:item.example,exampleMeaning:item.translation,usageNote:item.note,chapter:'Chương '+item.chapter+' · '+item.title};const prior=byForm.get(k);if(prior){prior.meaningVN+='；'+entry.meaningVN;prior.structure+='\\n'+entry.structure;prior.example+='\\n'+entry.example;prior.exampleMeaning+='\\n'+entry.exampleMeaning;prior.usageNote+='；'+entry.usageNote}else byForm.set(k,entry)}
+ const base=[...byForm.values()],seen=new Set(base.map(x=>cleanGrammar(x.grammar))),aliases={'いかんでは':'いかんで','〜なくしては':'なくして','なくしては':'なくして'};
+ const legacy=[...bjt.patterns.map(g=>({grammar:g.form,meaningVN:g.meaning,structure:g.structure,example:g.gap,exampleMeaning:g.translation,usageNote:g.trap,chapter:'Mẫu câu BJT bổ trợ'})),...bjt.newGrammar.map(g=>({grammar:g[0],meaningVN:g[1],structure:g[2],example:g[3],exampleMeaning:g[4],usageNote:g[5],chapter:'Mẫu câu BJT bổ trợ'}))];
+ const extras=legacy.filter(x=>{const k=cleanGrammar(aliases[x.grammar]||x.grammar);if(!k||seen.has(k)||vocab.some(w=>cleanGrammar(w.kanji)===k))return false;seen.add(k);return true});
+ grammar=uniq([...base,...extras],'grammar');
+}else grammar=source(gs).filter(g=>g.grammar&&g.meaningVN&&g.meaningVN!=='~');`;
+if(!grammarDataBlock.test(html))throw new Error('BJT grammar flashcard source not found');
+html=html.replace(grammarDataBlock,replacementGrammar);
+const oldPatterns = /const allPatterns=\\(\\)=>\\[\\.\\.\\.D\\.patterns,[\\s\\S]*?\\];/;
+if(!oldPatterns.test(html))throw new Error('BJT flashcard pattern source not found');
+html=html.replace(oldPatterns,bjtPatternView);
+const coursePage=/function cardsPage\\(\\)\\{[\\s\\S]*?(?=function kanaCards\\(kata\\)\\{)/;
+if(!coursePage.test(html))throw new Error('Flashcard library page not found');
+html=html.replace(coursePage,libraryView+'\\n');
+const openCourseDeck=/function fcOpen\\(title,cards,size\\)\\{[\\s\\S]*?\\}/;
+if(!openCourseDeck.test(html))throw new Error('Flashcard course launcher not found');
+html=html.replace(openCourseDeck,`function fcOpen(title,cards,size){const limit=size??window.AURORA_FC.size,selected=limit>0?cards.slice(0,limit):cards;if(!window.AURORA_FC.open({title,cards:selected,onClose:()=>{if(!root.hidden&&root.querySelector('.deck-page'))cardsPage()}}))alert('Chưa có thẻ phù hợp. Hãy đổi bộ lọc.')}`);
+const pickBlock=/function pickCards\\(rows\\)\\{[\\s\\S]*?(?=function rate\\(item,value\\)\\{)/;
+if(!pickBlock.test(html))throw new Error('Study flashcard selector not found');
+html=html.replace(pickBlock,`function pickCards(rows){const now=Date.now(),rank=r=>{const m=S.marks[key(S.list,r)];return!m?1:m.due<=now?0:2};const ranked=rows.map((r,i)=>({r,i,k:rank(r)})).sort((a,b)=>a.k-b.k||(a.k===2?S.marks[key(S.list,a.r)].due-S.marks[key(S.list,b.r)].due:a.i-b.i));return(window.AURORA_FC.size>0?ranked.slice(0,window.AURORA_FC.size):ranked).map(x=>({list:S.list,row:x.r}))}
+`);
+html=html.replace(/function skip\\(\\)\\{[\\s\\S]*?(?=function front\\(c\\)\\{)/,modalFunctions+'\\n');
+html=html.replace("history:[],done:new Set(),weak:new Map(),count:{again:0,hard:0,good:0}","rated:new Map(),done:new Set(),weak:new Map(),count:{again:0,hard:0,good:0}");
+const actionOld="if(a.fc==='close')close();else if(a.fc==='flip')flip();else if(a.fc==='rate')rate(a.v);else if(a.fc==='skip')skip();else if(a.fc==='undo')undo();else if(a.fc==='speak')speak();";
+const actionNew="if(a.fc==='close')close();else if(a.fc==='flip')flip();else if(a.fc==='rate')rate(a.v);else if(a.fc==='prev')move(-1);else if(a.fc==='next')move(1);else if(a.fc==='speak')speak();";
+if(!html.includes(actionOld))throw new Error('Flashcard action handler not found');html=html.replace(actionOld,actionNew);
+html=html.replace(/function draw\\(fresh\\)\\{[\\s\\S]*?(?=function summary\\(\\)\\{)/,modalDraw+'\\n');
+html=html.replace(/<div class="fc-sub"><button data-fc="undo" \\$\\{s\\.history\\.length\\?'' : 'disabled'\\}>↶ Hoàn tác<\\/button><button data-fc="close">Đóng<\\/button><\\/div>/g,'<div class="fc-sub"><button data-fc="close">Đóng</button></div>');
+html=html.replace("else if(s.flipped&&(k==='1'||k==='arrowleft')){e.preventDefault();rate('again')}","else if(k==='arrowleft'){e.preventDefault();move(-1)}else if(s.flipped&&k==='1'){e.preventDefault();rate('again')}");
+html=html.replace("else if(s.flipped&&(k==='3'||k==='arrowright')){e.preventDefault();rate('good')}","else if(k==='arrowright'){e.preventDefault();move(1)}else if(s.flipped&&k==='3'){e.preventDefault();rate('good')}");
+html=html.replace("else if(k==='s')speak();else if(k==='u'||k==='z')undo();else if(!s.flipped&&k==='arrowright')skip();","else if(k==='s')speak();");
+html=html.replace("opt([10,20,30,50].map(x=>[x,x]),window.AURORA_FC.size)","opt([[10,10],[20,20],[30,30],[50,50],['all','Tất cả']],window.AURORA_FC.size===0?'all':window.AURORA_FC.size)");
+html=html.replace("Học ${Math.min(count,window.AURORA_FC.size)} thẻ","Học ${window.AURORA_FC.size?Math.min(count,window.AURORA_FC.size):count} thẻ");
+html=html.replace("if(id==='bjtDeckSize'){window.AURORA_FC.size=+e.target.value;cardsView()}","if(id==='bjtDeckSize'){window.AURORA_FC.size=e.target.value==='all'?0:+e.target.value;cardsView()}");
+html=html.replace("cards:pool.slice(0,window.AURORA_FC.size).map(x=>x.card())","cards:(window.AURORA_FC.size>0?pool.slice(0,window.AURORA_FC.size):pool).map(x=>x.card())");
+html=html.replace(/<label>Chủ điểm <select id="bjtDeckChapter" \\$\\{deck\\.type==='keigo'\\?'disabled':''\\}>\\$\\{opt\\(\\[\\[-1,'Tất cả'\\],\\.\\.\\.D\\.chapters\\.map\\(\\(c,i\\)=>\\[i,\\(i\\+1\\)\\+\\. ' \\+c\\[0\\]\\]\\)\\],deck\\.chapter\\)\\}<\\/select><\\/label>/,
+`<label>Chủ điểm <select id="bjtDeckChapter" ${deck.type==='keigo'?'disabled':''}>${deck.type==='patterns'?opt([[-1,'Tất cả'],...Array.from({length:22},(_,i)=>[i+1,'Chương '+(i+1)+' · '+(G.find(g=>g.chapter===i+1)?.title||'')])],deck.chapter):opt([[-1,'Tất cả'],...D.chapters.map((c,i)=>[i,(i+1)+'. '+c[0]])],deck.chapter)}</select></label>`);
+html=html.replace('</head>','<style id="flashcard-library-style">'+libraryCss+'</style></head>');
 await mkdir('public', {recursive: true});
 await writeFile('public/index.html', html);
 await writeFile('public/study-lab.html', studyLab);
