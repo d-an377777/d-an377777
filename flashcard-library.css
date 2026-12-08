@@ -1,0 +1,35 @@
+#courseView .flashcard-library{max-width:1100px;margin-inline:auto;padding:8px 0}
+#courseView .fc-library-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:4px 0 22px}
+#courseView .fc-library-kicker{font-size:12px;letter-spacing:.14em;color:#63b89d;font-weight:800}
+#courseView .fc-library-head h1{margin:4px 0;font-size:clamp(28px,4vw,42px)}
+#courseView .fc-library-head p,#courseView .fc-library-section-head p{margin:4px 0;color:var(--muted,#aab8b5)}
+#courseView .fc-library-section{border:1px solid var(--line,#ffffff20);background:var(--panel,#1b292f);border-radius:20px;padding:clamp(14px,2vw,22px);margin:14px 0}
+#courseView .fc-library-section-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#courseView .fc-library-section-head>span{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#27856822;color:#64c6a7;font-weight:800}
+#courseView .fc-library-section-head h2{margin:0;font-size:20px}
+#courseView .fc-group-label{margin:6px 0 10px;color:var(--muted,#aab8b5);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#courseView .fc-folder-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#courseView .fc-folder{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:112px;padding:14px!important;border:1px solid var(--line,#ffffff22)!important;border-radius:16px!important;background:var(--fc-folder-bg,var(--panel,#1b292f))!important;color:inherit;text-align:left;transition:border-color .15s,transform .15s}
+#courseView .fc-folder:hover,#courseView .fc-type-card:hover{transform:translateY(-2px);border-color:#62b99c!important}
+#courseView .fc-folder.is-active,#courseView .fc-type-card.is-active{border:2px solid #54b99a!important;background:#23846722!important}
+#courseView .fc-folder-code{font-weight:900;font-size:20px;color:#65c6a7}
+#courseView .fc-folder-name{font-weight:800}
+#courseView .fc-folder small{color:var(--muted,#aab8b5);line-height:1.4}
+#courseView .fc-special-folders{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+#courseView .fc-folder-bjt{background:linear-gradient(135deg,#247e6420,var(--panel,#1b292f))!important}
+#courseView .fc-folder-note{background:linear-gradient(135deg,#d7a84d15,var(--panel,#1b292f))!important}
+#courseView .fc-type-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#courseView .fc-type-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:108px;padding:16px!important;text-align:left;border:1px solid var(--line,#ffffff22)!important;border-radius:16px!important;background:var(--panel,#1b292f)!important;color:inherit;transition:border-color .15s,transform .15s}
+#courseView .fc-type-card strong{font-size:16px}
+#courseView .fc-type-card span,#courseView .fc-type-card small{color:var(--muted,#aab8b5)}
+#courseView .fc-type-card small{font-weight:800;color:#65c6a7}
+#courseView .fc-library-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#courseView .fc-library-summary>div{display:flex;flex-direction:column;gap:3px;padding:12px;border-radius:14px;background:#ffffff08}
+#courseView .fc-library-summary strong{font-size:22px}
+#courseView .fc-library-summary span{font-size:12px;color:var(--muted,#aab8b5)}
+#courseView .fc-extra-decks{border:1px solid var(--line,#ffffff20);border-radius:14px;padding:12px 16px;margin-top:14px}
+#courseView .fc-extra-decks summary{font-weight:700;cursor:pointer}
+#courseView .fc-extra-decks .course-actions{margin-top:12px}
+@media(max-width:760px){#courseView .fc-folder-grid{grid-template-columns:repeat(3,minmax(0,1fr))}#courseView .fc-library-head{align-items:flex-start}#courseView .fc-type-grid{grid-template-columns:1fr}}
+@media(max-width:480px){#courseView .fc-folder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#courseView .fc-special-folders{grid-template-columns:1fr}#courseView .fc-library-head{flex-direction:column}#courseView .fc-library-summary{gap:6px}#courseView .fc-library-summary>div{padding:9px}#courseView .fc-library-summary strong{font-size:18px}}
+
