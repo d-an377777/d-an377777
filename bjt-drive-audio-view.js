@@ -14,7 +14,7 @@ function driveAudioView() {
   const trackLink = 'https://drive.google.com/file/d/' + track.id + '/view';
   const audioLink = 'https://drive.usercontent.google.com/download?id=' + track.id + '&export=download';
   $('bjtMain').innerHTML = `
-    <h2>Nghe BJT · 4 bộ audio</h2>
+    <h2>Nghe BJT · ${driveAudio.length} bộ audio</h2>
     <p class="muted">Chọn bộ và track theo số in trong sách. Dùng sách tương ứng khi làm bài có hình, bảng hoặc đáp án.</p>
     <div class="card">
       <div class="row space">
@@ -29,6 +29,8 @@ function driveAudioView() {
         <a href="${folderLink}" target="_blank" rel="noopener noreferrer">Mở cả bộ trên Drive ↗</a>
       </div>
       <h3>${esc(collection.name)} · Track ${track.number}</h3>
+      ${collection.description ? `<p class="muted">${esc(collection.description)}</p>` : ''}
+      ${collection.publisher ? `<p><a href="${esc(collection.publisher)}" target="_blank" rel="noopener noreferrer">Mục lục và tài liệu từ nhà xuất bản ↗</a></p>` : ''}
       <audio id="bjtDrivePlayer" controls preload="none" src="${audioLink}" style="width:100%"></audio>
       <div class="row space">
         <label>Tốc độ <select id="bjtDriveRate" aria-label="Tốc độ phát">
@@ -46,9 +48,9 @@ function driveAudioView() {
     <div class="card">
       <h3>Luyện với track này</h3>
       <ul>
-        <li>Lượt 1, xác định người nói, tình huống và việc cần làm.</li>
+        ${collection.practice ? collection.practice.map(task => `<li>${esc(task)}</li>`).join('') : `<li>Lượt 1, xác định người nói, tình huống và việc cần làm.</li>
         <li>Lượt 2, ghi lại thời hạn, điều kiện hoặc từ khóa làm căn cứ.</li>
-        <li>Lượt 3, dùng điểm A–B để lặp đoạn khó, chép rồi đọc đuổi theo audio.</li>
+        <li>Lượt 3, dùng điểm A–B để lặp đoạn khó, chép rồi đọc đuổi theo audio.</li>`}
       </ul>
       <label for="bjtDriveNotes">Bản chép và ghi chú của bạn</label>
       <textarea id="bjtDriveNotes" rows="4" maxlength="4000" style="width:100%">${esc(record().notes)}</textarea>

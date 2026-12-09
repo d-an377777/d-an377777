@@ -224,7 +224,7 @@ function bjtExamView() {
       ${[1, 2, 3].map(n => `<a class="bjt-link" href="${K}about/level_sample/sample0${n}/" target="_blank" rel="noopener noreferrer">Đề mẫu phần ${n} ↗</a>`).join('')}
       <a class="bjt-link" href="${K}about/level_sample/" target="_blank" rel="noopener noreferrer">Thang điểm và trải nghiệm CBT ↗</a>
       <a class="bjt-link" href="${K}book/" target="_blank" rel="noopener noreferrer">Sách luyện thi do ban tổ chức giới thiệu ↗</a>
-      <button type="button" data-go="driveAudio">Nghe BJT · 254 track</button>
+      <button type="button" data-go="driveAudio">Nghe BJT · 311 track</button>
     </div>`;
   $('bjtStartDiagnostic').onclick = () => bjtExamStart(true);
   $('bjtStartFullExam').onclick = () => bjtExamStart(false);

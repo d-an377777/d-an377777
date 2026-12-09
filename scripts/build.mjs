@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.44-bjt-vivid-dedupe-20261208');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.45-bjt-business-audio-20261209');
 const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
 const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
 const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
@@ -48,7 +48,7 @@ const duplicateCardShortcut = '<button class="primary" data-go="cards">Ôn flash
 if (html.split(duplicateCardShortcut).length !== 2) throw new Error('Duplicate BJT flashcard shortcut not found');
 html = html.replace(duplicateCardShortcut, '');
 const quickLinks = '<button class="primary" data-go="lessons">Bắt đầu bài học</button>';
-const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 254 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
+const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 311 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
 if (html.includes(quickLinks)) html = html.replace(quickLinks, upgradedLinks);
 const datasetScript = /(<script id="bjt-dataset" type="application\/json">[\s\S]*?<\/script>)/;
 if (!datasetScript.test(html)) throw new Error('BJT data script not found');
@@ -60,13 +60,15 @@ const patternBlock = /function patterns\(\)\{[\s\S]*?(?=function optionShuffle\(
 if (!patternBlock.test(html)) throw new Error('Existing BJT grammar tab not found');
 html = html.replace(patternBlock, grammarView + '\n');
 const driveAudio = JSON.parse(await readFile('bjt-drive-audio.json', 'utf8'));
-const expectedTrackCounts = [51, 51, 76, 76];
+const expectedTrackCounts = [51, 51, 76, 76, 57];
 if (driveAudio.length !== expectedTrackCounts.length || driveAudio.some((collection, index) =>
   collection.tracks.length !== expectedTrackCounts[index] ||
   !/^[A-Za-z0-9_-]+$/.test(collection.id) ||
   collection.tracks.some((track, position) => track.number !== position + 1 || !/^[A-Za-z0-9_-]+$/.test(track.id)))) {
   throw new Error('BJT audio catalog has invalid tracks');
 }
+const audioIds = driveAudio.flatMap(collection => collection.tracks.map(track => track.id));
+if (new Set(audioIds).size !== audioIds.length) throw new Error('Duplicate BJT audio track IDs');
 const audioView = await readFile('bjt-drive-audio-view.js', 'utf8');
 const bjtAudioNav = "['guide','Đề & tài liệu'],['lessons','12 bài học']";
 const bjtAudioRoute = 'guide:guideView,cards:cardsView,home:home';
