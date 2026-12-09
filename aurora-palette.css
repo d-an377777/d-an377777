@@ -21,6 +21,9 @@
   --aurora-shadow: #071b2b80;
   --aurora-outline: #a5ccff;
 }
+body:has(#aurora-palette-style) {
+  background: var(--quiet-bg) !important;
+}
 body.theme-light {
   --quiet-bg: #e9e8f8 !important;
   --quiet-panel: #fcfaff !important;

@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.47-aurora-palette-20261209');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.48-aurora-palette-20261209');
 const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
 const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
 const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
@@ -200,6 +200,9 @@ const chapterOptionsOld = "${opt([[-1,'Tất cả'],...D.chapters.map((c,i)=>[i,
 const chapterOptionsNew = "${deck.type==='patterns'?opt([[-1,'Tất cả'],...Array.from({length:22},(_,i)=>[i+1,'Chương '+(i+1)+' · '+(G.find(g=>g.chapter===i+1)?.title||'')])],deck.chapter):opt([[-1,'Tất cả'],...D.chapters.map((c,i)=>[i,(i+1)+'. '+c[0]])],deck.chapter)}";
 if(!html.includes(chapterOptionsOld))throw new Error('BJT flashcard chapter selector not found');
 html=html.replace(chapterOptionsOld,chapterOptionsNew);
+const penHost = 'const host=open.at(-1)||document.body;if(dock.parentElement!==host)';
+if (!html.includes(penHost)) throw new Error('Pen toolbar host not found');
+html = html.replace(penHost, 'const activeDialog=open.at(-1);const host=activeDialog?.querySelector(\'.fc-global-tools\')||activeDialog||document.body;if(dock.parentElement!==host)');
 const auroraPalette = await readFile('aurora-palette.css', 'utf8');
 html = html.replace('</body>', () => '<style id="flashcard-library-style">' + libraryCss +
   '</style><style id="aurora-palette-style">' + auroraPalette + '</style></body>');
