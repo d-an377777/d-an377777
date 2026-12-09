@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.46-flashcard-tools-20261209');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.47-aurora-palette-20261209');
 const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
 const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
 const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
@@ -200,8 +200,9 @@ const chapterOptionsOld = "${opt([[-1,'Tất cả'],...D.chapters.map((c,i)=>[i,
 const chapterOptionsNew = "${deck.type==='patterns'?opt([[-1,'Tất cả'],...Array.from({length:22},(_,i)=>[i+1,'Chương '+(i+1)+' · '+(G.find(g=>g.chapter===i+1)?.title||'')])],deck.chapter):opt([[-1,'Tất cả'],...D.chapters.map((c,i)=>[i,(i+1)+'. '+c[0]])],deck.chapter)}";
 if(!html.includes(chapterOptionsOld))throw new Error('BJT flashcard chapter selector not found');
 html=html.replace(chapterOptionsOld,chapterOptionsNew);
-const vividTheme='<style id="aurora-bjt-vivid-theme">#bjtApp{--bg:#081b24;--panel:#102d38;--line:#28606a;--ink:#effbf8;--muted:#b8d3ce;--accent:#48dfbd;--aurora-gold:#ffc85a;background:radial-gradient(ellipse at 88% 0%,#14504a88 0,transparent 34%),radial-gradient(ellipse at 0% 48%,#143c5a55 0,transparent 42%),var(--bg)}#bjtApp .top{background:linear-gradient(100deg,#0a202af5,#10333af5);border-color:#28606a}#bjtApp .nav button{background:#123440;border-color:#245560}#bjtApp .nav button[aria-selected=true]{color:#062822;background:linear-gradient(120deg,#48dfbd,#94e7bd);border-color:#77edce;box-shadow:0 4px 18px #48dfbd33}#bjtApp .hero{background:linear-gradient(125deg,#10453e,#123748 58%,#302c4c);border-color:#3d8e7a;box-shadow:0 14px 40px #04131966}#bjtApp .card{background:linear-gradient(145deg,#123641,#102934);border-color:#285664;box-shadow:0 8px 24px #04151d55}#bjtApp .card:nth-child(3n+2){background:linear-gradient(145deg,#173745,#132b39)}#bjtApp .primary{background:linear-gradient(115deg,#42dbb7,#8ee3b2);color:#082721;border-color:#6ce8c6;box-shadow:0 5px 16px #42dbb733}#bjtApp .tag,#bjtApp .hero .tag{color:var(--aurora-gold)}#bjtApp .metric{color:#ffe09a}#bjtApp .callout{border-color:var(--aurora-gold);background:linear-gradient(100deg,#493b1e88,#183b3b)}#bjtApp .nav button:focus-visible,#bjtApp button:focus-visible,#bjtApp input:focus-visible,#bjtApp select:focus-visible,#bjtApp textarea:focus-visible{outline-color:var(--aurora-gold)}#bjtApp .schedule .current{outline-color:var(--aurora-gold)}#bjtApp .table-scroll{border-radius:12px}#bjtApp th{background:#16414a;color:#e9fbf5}#bjtApp .explain{border-color:#48a98f;background:linear-gradient(135deg,#153d38,#183443)}#bjtApp .nav button:hover,#bjtApp .card:hover{border-color:#56d8bb}</style>';
-html=html.replace('</body>',vividTheme.replaceAll('#bjtApp','body.theme-light #bjtApp#bjtApp')+'<style id="flashcard-library-style">'+libraryCss+'</style></body>');
+const auroraPalette = await readFile('aurora-palette.css', 'utf8');
+html = html.replace('</body>', () => '<style id="flashcard-library-style">' + libraryCss +
+  '</style><style id="aurora-palette-style">' + auroraPalette + '</style></body>');
 await mkdir('public', {recursive: true});
 await writeFile('public/index.html', html);
 await writeFile('public/study-lab.html', studyLab);
