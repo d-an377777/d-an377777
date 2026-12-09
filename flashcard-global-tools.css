@@ -1,0 +1,36 @@
+#fcDialog > .fc-global-tools {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: max(4px, env(safe-area-inset-top)) 8px 4px;
+  flex: none;
+  isolation: isolate;
+  z-index: 2;
+}
+#fcDialog .fc-global-tools > #studyLens,
+#fcDialog .fc-global-tools > #auroraPenDock,
+#fcDialog .fc-global-tools > #musicDock[data-expanded=false] {
+  position: static !important;
+  inset: auto !important;
+  width: 48px !important;
+  height: 48px !important;
+  margin: 0 !important;
+}
+#fcDialog .fc-global-tools > #musicDock[data-expanded=false] > .music-orb {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+}
+#fcDialog .fc-global-tools > #musicDock[data-expanded=true] {
+  position: absolute !important;
+  inset: 100% 8px auto 8px !important;
+  width: auto !important;
+  max-height: min(70dvh, 540px);
+}
+#fcDialog .fc-global-tools > #auroraPenDock > button {
+  width: 48px !important;
+  height: 48px !important;
+}

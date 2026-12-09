@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.45-bjt-business-audio-20261209');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.46-flashcard-tools-20261209');
 const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
 const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
 const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
@@ -111,6 +111,35 @@ html = html.replace(bankAnchor, () => bankAnchor.slice(0, -1) + ',...' + JSON.st
 const standaloneGrammarLink = /<a class="course-tag" href="\.\/bjt-grammar\.html"[^>]*>[\s\S]*?<\/a>/;
 const studyLab = (await readFile('study-lab.html', 'utf8')).replace(standaloneGrammarLink, '<span class="course-tag">BUSINESS JAPANESE · J2</span>');
 const modalFunctions = await readFile('flashcard-modal-functions.js', 'utf8');
+const flashcardTools = await readFile('flashcard-global-tools.js', 'utf8');
+const flashcardToolsCss = await readFile('flashcard-global-tools.css', 'utf8');
+const fcOpen = 'if(!d.open){s.focus=document.activeElement;d.showModal()}';
+const fcClick = "d.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');";
+const fcKey = "d.addEventListener('keydown',e=>{e.stopPropagation();if(e.ctrlKey||e.metaKey||e.altKey||e.repeat||e.target.matches('select'))return;";
+for (const location of [fcOpen, fcClick, fcKey]) {
+  if (html.split(location).length !== 2) throw new Error('Flashcard toolbar integration point not found');
+}
+html = html.replace(fcOpen, 'if(!d.open){s.focus=document.activeElement;d.showModal();mountFlashcardTools()}')
+  .replace(fcClick, () => fcClick.replace('e.stopPropagation();', "if(!e.target.closest('.fc-root'))return;e.stopPropagation();"))
+  .replace(fcKey, () => fcKey.replace('e.stopPropagation();', "if(!e.target.closest('.fc-root'))return;e.stopPropagation();"))
+  .replace('function start(opts){', () => flashcardTools + '\nfunction start(opts){')
+  .replace('</head>', () => '<style id="fc-global-tools-style">' + flashcardToolsCss + '</style></head>');
+html = html.replace('d.close();s.opts.onClose?.()', 'restoreFlashcardTools();d.close();s.opts.onClose?.()');
+const resumeScript = await readFile('flashcard-resume.js', 'utf8');
+const libraryResume = await readFile('flashcard-library-resume.js', 'utf8');
+const flashStart = 'function start(opts){';
+const initialSession = 's={opts,queue:opts.cards.slice(),';
+const flashExports = 'window.AURORA_FC={open:start,close,';
+const restoreKey = "case'start':fcOpen(DS.level==='note'?'Sổ tay':DS.level+(DS.unit>=0?' · Chặng '+(DS.unit+1):''),dpick(deckAll(),DS.status));break;";
+for (const location of [flashStart, initialSession, flashExports, restoreKey]) {
+  if (html.split(location).length !== 2) throw new Error('Flashcard resume integration point not found');
+}
+html = html.replace(flashStart, () => resumeScript + '\nfunction start(opts, restored){')
+  .replace(initialSession, 's=restored||{opts,queue:opts.cards.slice(),')
+  .replace(flashExports, 'window.AURORA_FC={open:start,close,saved:readFlashcardResume,resume:(opts,data)=>{const restored=restoreFlashcardResume(opts,data);return restored?start(opts,restored):false},')
+  .replace(restoreKey, "case'start':case'resume':case'restart':openLibraryFlashcards(b.dataset.deck);break;")
+  .replace('function deckClick(b){', () => libraryResume + '\nfunction deckClick(b){')
+  .replace('function summary(){\n const weak=[...s.weak.values()]', 'function summary(){\n clearFlashcardResume();\n const weak=[...s.weak.values()]');
 const modalDraw = await readFile('flashcard-modal-draw.js', 'utf8');
 const libraryView = await readFile('flashcard-library-view.js', 'utf8');
 const libraryCss = await readFile('flashcard-library.css', 'utf8');
@@ -158,7 +187,7 @@ html=html.replace("history:[],done:new Set(),weak:new Map(),count:{again:0,hard:
 const actionOld="if(a.fc==='close')close();else if(a.fc==='flip')flip();else if(a.fc==='rate')rate(a.v);else if(a.fc==='skip')skip();else if(a.fc==='undo')undo();else if(a.fc==='speak')speak();";
 const actionNew="if(a.fc==='close')close();else if(a.fc==='flip')flip();else if(a.fc==='rate')rate(a.v);else if(a.fc==='prev')move(-1);else if(a.fc==='next')move(1);else if(a.fc==='speak')speak();";
 if(!html.includes(actionOld))throw new Error('Flashcard action handler not found');html=html.replace(actionOld,actionNew);
-html=html.replace(/function draw\(fresh\)\{[\s\S]*?(?=function summary\(\)\{)/,modalDraw+'\n');
+html=html.replace(/function draw\(fresh\)\{[\s\S]*?(?=function summary\(\)\{)/,modalDraw.replace('function draw(fresh){', 'function draw(fresh){\n saveFlashcardResume();')+'\n');
 html=html.replace(/<div class="fc-sub"><button data-fc="undo"[^>]*>↶ Hoàn tác<\/button><button data-fc="close">Đóng<\/button><\/div>/g,'<div class="fc-sub"><button data-fc="close">Đóng</button></div>');
 html=html.replace("else if(s.flipped&&(k==='1'||k==='arrowleft')){e.preventDefault();rate('again')}","else if(k==='arrowleft'){e.preventDefault();move(-1)}else if(s.flipped&&k==='1'){e.preventDefault();rate('again')}");
 html=html.replace("else if(s.flipped&&(k==='3'||k==='arrowright')){e.preventDefault();rate('good')}","else if(k==='arrowright'){e.preventDefault();move(1)}else if(s.flipped&&k==='3'){e.preventDefault();rate('good')}");
