@@ -1,4 +1,5 @@
 import {examQuestions} from '../bjt-exam-bank.mjs';
+import {runInNewContext} from 'node:vm';
 import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 
 const index = await readFile('index.html', 'utf8');
@@ -202,3 +203,16 @@ await Promise.all(['lab.css', 'lab-questions.js', 'lab-practice.js', 'lab-progre
 
 
 
+
+// Opt-in study summary. Do not modify the existing backup or study keys.
+const shareProgressTag = '<script type="module" src="/progress-sync/client.mjs"></script>';
+await mkdir('public/progress-sync', {recursive:true});
+for (const file of ['client.mjs','summary.mjs']) await copyFile('progress-sync/'+file,'public/progress-sync/'+file);
+const labSource = await readFile('lab-questions.js','utf8');
+const tags = runInNewContext(labSource + '\nObject.fromEntries(Object.entries(labBank).map(([mode,questions])=>[mode,Object.fromEntries(questions.map(q=>[q.id,q.category]))]));',{}, {timeout:1000});
+await writeFile('public/progress-sync/lab-tags.json', JSON.stringify(tags));
+for (const file of ['index.html','study-lab.html']) {
+  const target='public/'+file, page=await readFile(target,'utf8');
+  if (!page.includes('</body>')) throw new Error('Aurora progress sync insertion point is missing: '+file);
+  await writeFile(target,page.replace('</body>',shareProgressTag+'</body>'));
+}
