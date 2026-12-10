@@ -27,6 +27,15 @@ let styles;
 let labLoad;
 
 const OPEN_KEY = 'aurora_game_open';
+
+function speak(text) {
+  if (!text || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'ja-JP';
+  window.speechSynthesis.speak(utterance);
+}
+
 const ctx = {get state() {return state;}, get study() {return study;}, button, esc, speak};
 
 function persist() {
@@ -258,7 +267,7 @@ export async function openGameCenter() {
   styles ||= new Promise((resolve, reject) => {
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/game-center/game.css';
+    link.href = '/game-center/game.css?v=20261211-1';
     link.onload = resolve;
     link.onerror = () => {
       styles = undefined;
@@ -284,3 +293,4 @@ export async function openGameCenter() {
   try {sessionStorage.setItem(OPEN_KEY, '1');} catch {}
   render(true);
 }
+
