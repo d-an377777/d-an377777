@@ -1,3 +1,4 @@
+import {buildGameCenter} from './build-game-center.mjs';
 import {examQuestions} from '../bjt-exam-bank.mjs';
 import {runInNewContext} from 'node:vm';
 import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
@@ -216,3 +217,5 @@ for (const file of ['index.html','study-lab.html']) {
   if (!page.includes('</body>')) throw new Error('Aurora progress sync insertion point is missing: '+file);
   await writeFile(target,page.replace('</body>',shareProgressTag+'</body>'));
 }
+
+await buildGameCenter();

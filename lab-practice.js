@@ -187,7 +187,7 @@ function labAnswer(answer) {
   responses[index] = {item, answer, correct};
   const history = labHistory();
   const previous = history[item.id] || {attempts: 0, correct: 0};
-  history[item.id] = {attempts: previous.attempts + 1, correct: previous.correct + Number(correct), last: correct};
+  history[item.id] = {attempts: previous.attempts + 1, correct: previous.correct + Number(correct), last: correct, updated: Date.now()};
   write('aurora-lab-practice-v1-' + mode, history);
   labCancelAudio();
   if (deadline) return labAdvance();
