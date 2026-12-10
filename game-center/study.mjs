@@ -29,9 +29,29 @@ function band(item) {
   return item.text.length < 5 ? 2 : 3;
 }
 
-export function createStudy(window, document, original) {
+const read = (window, key) => {
+  try {return JSON.parse(window.localStorage.getItem(key)) || {};}
+  catch {return {};}
+};
+
+export function createStudy(window, document, original, lab = {cards: {}, questions: {}}) {
   const memory = window.AURORA_MEMORY;
-  const merged = new Map();
+  const merged = new Map(), labCards = new Set();
+  const legacy = {bjt: read(window, 'aurora-srs-bjt'), n2: read(window, 'aurora-srs-n2')};
+  const labAttempts = {bjt: read(window, 'aurora-lab-practice-v1-bjt'), n2: read(window, 'aurora-lab-practice-v1-n2')};
+  const schedule = uid => {
+    const record = memory.gameSchedule(uid);
+    if (!uid.startsWith('vocab:') || !labCards.has(uid)) return record;
+    const [, level, ...pieces] = uid.split(':');
+    const mode = level === 'BJT' ? 'bjt' : 'n2';
+    const previous = legacy[mode][pieces.join(':')];
+    if (!previous?.due) return record;
+    const interval = [0, 1, 3, 7, 14, 30][previous.level] || 0;
+    const updated = previous.updated || previous.due - (interval ? interval * 86400000 : 600000);
+    if (record?.updated >= updated) return record;
+    return {updated, due: previous.due, interval, lastRating: previous.wrong ? 0 : 2,
+      streak: previous.level || 0, reviews: 0, lapses: previous.wrong || 0};
+  };
   const add = item => {
     if (!item.uid || !item.text || !(item.meaning || item.options?.[item.answer])) return;
     const previous = merged.get(item.uid);
@@ -40,7 +60,10 @@ export function createStudy(window, document, original) {
   for (const q of memory.gameCatalog()) add(q);
   for (const q of window.BJT_STUDIO.gameItems()) add(q);
   for (const q of window.N2_PRACTICE.gameItems()) {
-    add({...q, uid: 'n2extra:' + q.id, origin: 'n2extra', level: 'N2', note: q.explanation});
+    if (q.id.startsWith('v:')) {
+      const uid = 'vocab:N2:' + q.text;
+      if (!merged.has(uid)) add({uid, origin: 'vocab', level: 'N2', text: q.text, meaning: q.options[q.answer], note: q.explanation});
+    } else add({...q, uid: 'n2extra:' + q.id, origin: 'n2extra', level: 'N2', note: q.explanation});
   }
   for (const word of window.BJT_STUDIO.gameVocabulary()) {
     add({uid: 'vocab:BJT:' + word.kanji, origin: 'vocab', level: 'BJT', text: word.kanji,
@@ -50,9 +73,27 @@ export function createStudy(window, document, original) {
     add({uid: 'grammar:BJT:' + q.pattern, origin: 'grammar', level: 'BJT', text: q.pattern,
       meaning: q.meaning, note: [q.form, q.example, q.translation, q.note].join('\n')});
   }
+  for (const [mode, cards] of Object.entries(lab.cards)) {
+    const level = mode === 'bjt' ? 'BJT' : 'N2';
+    for (const [text, reading, meaning, example, translation] of cards) {
+      const uid = 'vocab:' + level + ':' + text;
+      labCards.add(uid);
+      if (!merged.has(uid)) add({uid, origin: 'vocab', level, text, reading, meaning,
+        note: [example, translation].filter(Boolean).join('\n')});
+    }
+    for (const q of lab.questions[mode]) {
+      if (q.meaningOptions) continue;
+      const attempt = labAttempts[mode][q.id];
+      const kind = q.audio ? 'listen' : ['reading', 'document', 'combined', 'scene', 'context'].includes(q.category) ? 'reading' : q.category;
+      add({uid: 'lab:' + q.id, id: q.id, origin: 'lab', level, title: q.title,
+        text: q.question, doc: q.document, audioText: q.audio, kind,
+        options: q.answers, answer: 0, note: q.explanation, source: 'Study Lab · ' + level,
+        reviewed: !!attempt?.attempts, wrongAt: attempt?.last === false ? attempt.updated || 1 : 0});
+    }
+  }
   for (const q of original) add(q);
   const items = [...merged.values()];
-  const seen = item => !!memory.gameSchedule(item.uid);
+  const seen = item => !!schedule(item.uid) || !!item.wrongAt || item.reviewed;
   const matches = (item, settings) => {
     const bjt = item.level === 'BJT';
     if (bjt && settings.track === 'jlpt' || !bjt && settings.track === 'bjt') return false;
@@ -67,17 +108,20 @@ export function createStudy(window, document, original) {
     return pool.filter(item => !excluded.has(item.uid) &&
       (settings.scope === 'all' || (settings.scope === 'review' ? seen(item) : !seen(item))))
       .map(item => {
-        const s = memory.gameSchedule(item.uid);
+        const s = schedule(item.uid);
         const priority = s ? (s.due <= now ? 70 : -15) + Math.min(20, s.lapses * 3 || 0)
-          + (s.lastRating === 0 ? 20 : 0) : 30;
+          + (s.lastRating === 0 ? 20 : 0) : item.wrongAt ? 90 : 30;
         return {item, priority: priority + Math.random() * 24};
       }).sort((a, b) => b.priority - a.priority).map(row => row.item);
   }
 
   function authored(item) {
-    const choices = shuffle(item.options.map((value, index) => ({value, correct: index === item.answer})));
-    const audio = item.kind === 'listen' && (item.doc || item.audioText || item.transcript);
-    const context = item.doc && !audio ? item.doc : '';
+    const correct = item.options[item.answer];
+    const unique = new Set([semantic(correct)]);
+    const distractors = item.options.filter(value => value && !unique.has(semantic(value)) && unique.add(semantic(value)));
+    const choices = shuffle([{value: correct, correct: true}, ...distractors.map(value => ({value, correct: false}))]);
+    const audio = item.kind === 'listen' && (item.audioText || item.transcript || item.doc);
+    const context = item.doc && item.doc !== audio ? item.doc : item.passage || '';
     return {item, label: item.title || item.text.slice(0, 100), prompt: item.ask || item.text, context,
       visual: item.visual, audio, skill: skillFor(item), choices, correct: item.options[item.answer],
       explanation: item.note || item.explanation};
@@ -118,7 +162,17 @@ export function createStudy(window, document, original) {
       : mode === 'battle' ? pool.filter(q => ['vocab', 'grammar'].includes(q.origin)) : pool;
     const questions = [];
     const unique = new Set();
-    for (const item of rank(eligible, settings, excluded)) {
+    const ranked = rank(eligible, settings, excluded);
+    if (settings.track === 'both') {
+      const commercial = ranked.filter(q => q.level === 'BJT');
+      const general = ranked.filter(q => q.level !== 'BJT');
+      ranked.length = 0;
+      for (let i = 0, bjt = 0, jlpt = 0; bjt < commercial.length || jlpt < general.length; i++) {
+        const chooseBjt = jlpt >= general.length || i % 3 !== 2 && bjt < commercial.length;
+        ranked.push(chooseBjt ? commercial[bjt++] : general[jlpt++]);
+      }
+    }
+    for (const item of ranked) {
       const token = semantic(item.text) + '|' + semantic(item.meaning || item.options?.[item.answer]);
       if (unique.has(token)) continue;
       const q = make(item, pool, mode, Math.random() * difficulty + difficulty * .25);
@@ -150,6 +204,6 @@ export function createStudy(window, document, original) {
     }
     return selected;
   }
-  return {deck, pairs, authored, make, seen, schedule: memory.gameSchedule, track: (item, ok) => memory.track(item, ok ? 2 : 0),
+  return {deck, pairs, authored, make, seen, schedule, track: (item, ok) => memory.track({...item, schedule: schedule(item.uid)}, ok ? 2 : 0),
     questionFor: item => make(item, items, 'farm'), size: items.length};
 }

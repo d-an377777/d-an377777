@@ -1,9 +1,7 @@
 (() => {
   let loading;
-  let launcher;
   const open = async button => {
     if (button.disabled) return;
-    const label = button.textContent;
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     try {
@@ -19,7 +17,6 @@
     } finally {
       button.disabled = false;
       button.removeAttribute('aria-busy');
-      if (button.textContent === label && launcher) button.focus();
     }
   };
 
@@ -39,15 +36,18 @@
   }
   const tools = document.querySelector('#cinHeader .tools, .header-inner .tools, .header-inner');
   if (tools) {
-    launcher = document.createElement('button');
+    const launcher = document.createElement('button');
     launcher.type = 'button';
     launcher.dataset.auroraGame = 'true';
     launcher.textContent = 'Game Center';
     tools.append(launcher);
+    try {
+      if (sessionStorage.getItem('aurora_game_open') === '1') open(launcher);
+    } catch {}
   }
   document.addEventListener('click', event => {
-    const button = event.target.closest('button[data-aurora-game], button[data-open-games]');
-    if (!button || !button.hasAttribute('data-aurora-game')) return;
+    const button = event.target.closest('button[data-aurora-game]');
+    if (!button) return;
     event.preventDefault();
     open(button);
   });
