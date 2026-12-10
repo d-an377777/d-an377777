@@ -24,7 +24,7 @@ gameVocabulary:()=>vocab,`],
   [".filter(d=>!/^auroraPen/.test(d.id)&&d.id!=='quietRestDialog')", ".filter(d=>!d.classList.contains('gc')&&!/^auroraPen/.test(d.id)&&d.id!=='quietRestDialog')"],
   [".filter(d=>d.id!=='auroraPenSelect').at(-1)", ".filter(d=>!d.classList.contains('gc')&&d.id!=='auroraPenSelect').at(-1)"],
   ['window.AURORA_DATA_KEYS=Object.freeze([', "window.AURORA_DATA_KEYS=Object.freeze(['aurora_game_center_v1',"],
-  ['20.45-aurora-ai-bubble-20261210', '20.47-game-center-20261211'],
+  ['20.45-aurora-ai-bubble-20261210', '20.48-game-center-fix-20261211'],
   ['</body>', '<script src="/game-center/entry.js" defer></script></body>'],
 ];
 
