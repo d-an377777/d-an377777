@@ -25,7 +25,7 @@
     if (!home || home.querySelector('[data-aurora-game]')) return;
     const card = document.createElement('article');
     card.className = 'ui-subject';
-    card.innerHTML = '<span class="ui-subject-icon" aria-hidden="true">遊</span><div><h3>Game Center</h3><p>Khám phá thành phố Nhật Bản và luyện tiếng Nhật qua chín trò chơi.</p><button type="button" data-aurora-game>Mở Game Center →</button></div>';
+    card.innerHTML = '<span class="ui-subject-icon" aria-hidden="true">遊</span><div><h3>Blast & Match</h3><p>Ôn từ vựng và cách đọc bằng hai trò chơi, dùng chung kho BJT và JLPT.</p><button type="button" data-aurora-game>Mở trò chơi →</button></div>';
     home.append(card);
   };
 
