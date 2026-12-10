@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.48-aurora-palette-20261209');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.49-bjt-audio-20261210');
 const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
 const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
 const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
@@ -48,7 +48,7 @@ const duplicateCardShortcut = '<button class="primary" data-go="cards">Ôn flash
 if (html.split(duplicateCardShortcut).length !== 2) throw new Error('Duplicate BJT flashcard shortcut not found');
 html = html.replace(duplicateCardShortcut, '');
 const quickLinks = '<button class="primary" data-go="lessons">Bắt đầu bài học</button>';
-const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 311 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
+const upgradedLinks = quickLinks + '<button data-go="patterns">Học ngữ pháp · 126 mẫu</button><button data-go="driveAudio">Nghe BJT · 525 track</button><button data-go="examCenter">Ôn thi BJT J2</button>';
 if (html.includes(quickLinks)) html = html.replace(quickLinks, upgradedLinks);
 const datasetScript = /(<script id="bjt-dataset" type="application\/json">[\s\S]*?<\/script>)/;
 if (!datasetScript.test(html)) throw new Error('BJT data script not found');
@@ -60,7 +60,7 @@ const patternBlock = /function patterns\(\)\{[\s\S]*?(?=function optionShuffle\(
 if (!patternBlock.test(html)) throw new Error('Existing BJT grammar tab not found');
 html = html.replace(patternBlock, grammarView + '\n');
 const driveAudio = JSON.parse(await readFile('bjt-drive-audio.json', 'utf8'));
-const expectedTrackCounts = [51, 51, 76, 76, 57];
+const expectedTrackCounts = [51, 51, 76, 76, 57, 64, 71, 79];
 if (driveAudio.length !== expectedTrackCounts.length || driveAudio.some((collection, index) =>
   collection.tracks.length !== expectedTrackCounts[index] ||
   !/^[A-Za-z0-9_-]+$/.test(collection.id) ||
