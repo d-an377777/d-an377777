@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {blankSave, finish, loadSave, SAVE, shuffle} from '../game-center/engine.mjs';
+import {blankSave, games, loadSave, SAVE, shuffle} from '../game-center/engine.mjs';
 import {createStudy} from '../game-center/study.mjs';
-import {advance, answer, createSession, currentQuestion, farmAction, turnCard} from '../game-center/activities.mjs';
+import {advance, answer, createSession, currentQuestion, turnCard} from '../game-center/activities.mjs';
 import {originalItems} from '../game-center/stories.mjs';
-import {travel} from '../game-center/world.mjs';
 
 function fixture() {
   const records = new Map();
@@ -38,6 +37,7 @@ test('restoring a save preserves older fields and supplies defaults', () => {
   assert.equal(restored.settings.scope, 'review');
   assert.equal(restored.settings.bjt, 'J2');
   assert.equal(restored.sessions.battle.index, 2);
+  assert.deepEqual(Object.keys(games), ['blast', 'memory']);
   assert.deepEqual(shuffle([1, 2, 3], () => 0), [2, 3, 1]);
 });
 
@@ -53,48 +53,10 @@ test('study filters schedule and keeps correct choices attached when shuffled', 
   assert.equal(study.deck(state.settings, 'battle', 6).some(q => q.item.uid === recentWrong), false);
 });
 
-test('unlock limits are based on XP and quest rewards are applied once', () => {
-  const state = blankSave();
-  assert.equal(travel(state, 0, 4), 'Mở khi lên cấp 2.');
-  state.xp = 100;
-  assert.equal(travel(state, 0, 4), '');
-  assert.ok(state.visits['銀行']);
-  state.quests.first = 0;
-  const session = {score: 100, best: 5};
-  finish(state, 'run', session);
-  const coins = state.coins;
-  finish(state, 'run', session);
-  assert.equal(state.coins, coins);
-  assert.equal(state.quests.first, 'done');
-  assert.equal(state.records.run.combo, 5);
-});
-
-test('battle spends MP, records SRS, and blocks a repeated answer', () => {
-  const ctx = fixture(), s = createSession(ctx, 'battle');
-  s.move = 'skill';
-  const q = currentQuestion(ctx, s);
-  const correct = q.choices.findIndex(c => c.correct);
-  assert.equal(answer(ctx, s, correct), true);
-  assert.equal(s.mp, 5);
-  assert.equal(ctx.records.get(q.item.uid).lastRating, 2);
-  answer(ctx, s, correct);
-  assert.equal(s.results.length, 1);
-  advance(ctx, s);
-  assert.equal(s.index, 1);
-});
-
-test('office answers route to different authored nodes', () => {
-  const ctx = fixture(), s = createSession(ctx, 'office', 'cad');
-  const q = currentQuestion(ctx, s);
-  answer(ctx, s, q.choices.findIndex(c => !c.correct));
-  advance(ctx, s);
-  assert.equal(s.node, 'recover');
-  assert.equal(s.trust, 2);
-  assert.match(currentQuestion(ctx, s).prompt, /Rev.B/);
-});
-
 test('memory mismatches require a deliberate flip and matches update learning', () => {
-  const ctx = fixture(), s = createSession(ctx, 'memory');
+  const ctx = fixture();
+  ctx.state.settings.matchPairs = 4;
+  const s = createSession(ctx, 'memory');
   assert.equal(s.cards.length, 8);
   const mismatch = s.cards.findIndex(card => card.pair !== s.cards[0].pair);
   turnCard(ctx, s, 0);
@@ -105,30 +67,31 @@ test('memory mismatches require a deliberate flip and matches update learning', 
   assert.equal(s.results[0].ok, false);
 });
 
-test('farm waits between growth stages and a missed recall never kills the plant', () => {
-  const ctx = fixture(), s = createSession(ctx, 'farm');
-  const grade = correct => {
-    const q = currentQuestion(ctx, s);
-    answer(ctx, s, q.choices.findIndex(c => c.correct === correct));
-    advance(ctx, s);
-  };
-  farmAction(ctx, s, 'seed');
-  grade(true);
-  assert.equal(ctx.state.plants.length, 1);
-  assert.equal(ctx.state.plants[0].stage, 0);
-  assert.equal(farmAction(ctx, s, '0'), undefined);
-  ctx.state.plants[0].due = 1;
-  farmAction(ctx, s, '0');
-  grade(false);
-  assert.equal(ctx.state.plants[0].stage, 0);
-  assert.ok(ctx.state.plants[0].due > Date.now());
-  ctx.state.plants[0].due = 1;
-  farmAction(ctx, s, '0');
-  grade(true);
-  assert.equal(ctx.state.plants[0].stage, 1);
-  ctx.state.plants[0].due = 1;
-  farmAction(ctx, s, '0');
-  grade(true);
-  assert.equal(ctx.state.harvests, 1);
-  assert.equal(ctx.state.plants.length, 0);
+test('Blast uses the shared study deck and repeats a missed question once', () => {
+  const ctx = fixture(), s = createSession(ctx, 'blast');
+  assert.equal(s.questions.length, 6);
+  const q = currentQuestion(ctx, s), missed = q.choices.findIndex(choice => !choice.correct);
+  answer(ctx, s, missed);
+  assert.equal(s.questions.length, 7);
+  assert.equal(s.retries[q.item.uid], 1);
+  assert.equal(ctx.records.get(q.item.uid).lastRating, 0);
+  advance(ctx, s);
+  assert.equal(s.index, 1);
+  assert.deepEqual(s.questions.at(-1).choices.filter(choice => choice.correct).map(choice => choice.value), [q.correct]);
 });
+
+test('Match records completion time and accuracy without changing completion state early', () => {
+  const ctx = fixture();
+  ctx.state.settings.matchPairs = 4;
+  const s = createSession(ctx, 'memory');
+  for (let pair = 0; pair < s.pairs.length; pair++) {
+    const indices = s.cards.map((card, index) => card.pair === pair ? index : -1).filter(index => index >= 0);
+    turnCard(ctx, s, indices[0]);
+    turnCard(ctx, s, indices[1]);
+  }
+  assert.equal(s.done, true);
+  assert.equal(s.misses, 0);
+  assert.equal(ctx.state.records.memory.bestAccuracy, 100);
+  assert.ok(ctx.state.records.memory.bestTime >= 0);
+});
+

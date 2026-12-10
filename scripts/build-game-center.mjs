@@ -1,7 +1,7 @@
 import {copyFile, mkdir, readFile, writeFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 
-const gameFiles = ['app.mjs', 'engine.mjs', 'study.mjs', 'world.mjs', 'activities.mjs', 'stories.mjs', 'game.css', 'entry.js'];
+const gameFiles = ['app.mjs', 'engine.mjs', 'study.mjs', 'activities.mjs', 'stories.mjs', 'game.css', 'entry.js'];
 const connections = [
   ["function open(){previousFocus=document.activeElement;dialog.hidden=false;", `function open(term){if(typeof term==='string'){inp.value=query=term;level=kind='';document.getElementById('paletteLevel').value='';document.getElementById('paletteKind').value='';limit=20;}previousFocus=document.activeElement;dialog.hidden=false;`],
   ["else if(a.fc==='speak')speak();", `else if(a.fc==='speak')speak();
@@ -36,6 +36,19 @@ export async function buildGameCenter() {
     home = home.replace(anchor, () => replacement);
   }
   home = home.replaceAll('body dialog:not(#auroraPenSelect)', 'body dialog:not(#auroraPenSelect, .gc)');
+  const homeStart = home.indexOf('function home(){');
+  const homeEnd = home.indexOf('function lessons(){', homeStart);
+  if (homeStart < 0 || homeEnd < 0) throw Error('BJT home view integration point missing');
+  const bjtHome = `function home(){
+const dueCount=vocab.filter(due).length,wrongCount=wrongIds().length;
+$('bjtMain').innerHTML=\`<div class="hero"><div class="tag">TIẾNG NHẬT THƯƠNG MẠI · BJT</div><h1>Học theo tình huống.<br>Tiến bộ theo nhịp của bạn.</h1><p>Chọn một việc để tiếp tục. Tiến độ được lưu trên thiết bị này; không có lịch học bắt buộc.</p><div class="row space"><button class="primary" data-action="continue">Tiếp tục học</button><button data-go="lessons">Chọn bài học</button><button data-go="examCenter">Luyện kỹ năng</button></div></div>
+<div class="two space"><section class="card"><div class="tag">HỌC KIẾN THỨC</div><h2>Từ vựng, ngữ pháp và cách dùng</h2><p>\${vocab.length.toLocaleString('vi-VN')} mục từ · 126 mẫu ngữ pháp · bài học theo ngữ cảnh công sở.</p><div class="row"><button data-go="words">Từ vựng</button><button data-go="patterns">Ngữ pháp</button><button data-go="workshop">Kỹ năng</button></div></section>
+<section class="card"><div class="tag">LUYỆN BJT</div><h2>Nghe, nghe–đọc và đọc hiểu</h2><p>Luyện từng dạng, xem lời giải và đối chiếu với tài liệu chính thức. Điểm tự luyện không quy đổi thành điểm BJT.</p><div class="row"><button class="primary" data-go="examCenter">Bài luyện</button><button data-go="driveAudio">Nghe BJT</button><button data-go="guide">Cấu trúc đề</button></div></section></div>
+<div class="two space"><section class="card"><div class="tag">ÔN TẬP THÔNG MINH</div><h2>\${dueCount} từ đến hạn · \${wrongCount} câu sai</h2><p>Ôn lại mục đến hạn và lỗi gần đây; có thể mở hai trò chơi từ Game Center.</p><div class="row"><button class="primary" data-go="review">Xem mục cần ôn</button><button data-go="quiz">Luyện câu hỏi</button><button type="button" data-aurora-game>Mở Blast & Match</button></div></section>
+<section class="card"><div class="tag">TIẾN ĐỘ CỦA BẠN</div><h2>\${learned()}/12 bài đã đánh dấu · \${accuracy()}% đúng</h2><p>Đây là số liệu luyện tập trong ứng dụng, không phải đánh giá cấp BJT chính thức.</p><button data-go="settings">Dữ liệu, ghi chú và cài đặt</button></section></div>
+<div class="callout">Tiến độ, ghi chú, từ đã lưu và lịch ôn vẫn nằm trong dữ liệu BJT hiện có. Hãy xuất bản sao tại mục Dữ liệu & nguồn khi muốn chuyển thiết bị. Giọng đọc tùy thuộc thiết bị.</div>\`;
+}`;
+  home = home.slice(0, homeStart) + bjtHome + home.slice(homeEnd);
   await mkdir('public/game-center', {recursive: true});
   await Promise.all(gameFiles.map(file => copyFile('game-center/' + file, 'public/game-center/' + file)));
   await writeFile(target, home);
