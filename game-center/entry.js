@@ -5,7 +5,7 @@
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     try {
-      loading ||= import('/game-center/app.mjs').catch(error => {
+      loading ||= import('/game-center/app.mjs?v=20261211-1').catch(error => {
         loading = null;
         throw error;
       });
@@ -52,3 +52,4 @@
     open(button);
   });
 })();
+
