@@ -3,7 +3,8 @@ function cardsPage(){
  if(!note){if(DS.level!==state.level){state.level=DS.level;DS.unit=-1;save()}if(DS.unit>=data[DS.level].units.length)DS.unit=-1}
  cur=null;quiz=null;card=null;const all=deckAll(),ready=dpick(all,DS.status),now=Date.now(),states=all.map(c=>c.state()),sizeValue=window.AURORA_FC.size===0?'all':window.AURORA_FC.size;
  const opt=(list,val)=>list.map(([k,t])=>`<option value="${k}" ${String(val)===String(k)?'selected':''}>${esc(t)}</option>`).join('');
- const count=(lev,type)=>{if(lev==='note')return(window.AURORA_NOTEBOOK?.entries()||[]).length;const d=data[lev];return type==='vocab'?d.vocab.length:type==='grammar'?d.grammar.length:d.vocab.length+d.grammar.length};
+ const bubbleRows=()=>{try{return JSON.parse(localStorage.getItem('aurora_ai_bubble_v1')||'{}').cards||[]}catch{return[]}};
+ const count=(lev,type)=>{if(lev==='note')return(window.AURORA_NOTEBOOK?.entries()||[]).length;const d=data[lev],base=type==='vocab'?d.vocab.length:type==='grammar'?d.grammar.length:d.vocab.length+d.grammar.length,extra=bubbleRows().filter(c=>c.level===lev&&(type==='all'||c.kind===type));return base+extra.length};
  const levelsHtml=['N5','N4','N3','N2','N1'].map(lev=>`<button class="fc-folder ${DS.level===lev?'is-active':''}" data-deck-level="${lev}" aria-pressed="${DS.level===lev}"><span class="fc-folder-code">${lev}</span><span class="fc-folder-name">JLPT · ${lev}</span><small>${count(lev,'all').toLocaleString('vi-VN')} thẻ</small></button>`).join('');
  const bjtHtml=`<button class="fc-folder fc-folder-bjt ${DS.level==='BJT'?'is-active':''}" data-deck-level="BJT" aria-pressed="${DS.level==='BJT'}"><span class="fc-folder-code">商</span><span class="fc-folder-name">BJT · Tiếng Nhật thương mại</span><small>${count('BJT','all').toLocaleString('vi-VN')} thẻ · từ vựng & ngữ pháp</small></button>`;
  const noteHtml=`<button class="fc-folder fc-folder-note ${note?'is-active':''}" data-deck-level="note" aria-pressed="${note}"><span class="fc-folder-code">▤</span><span class="fc-folder-name">Sổ tay của tôi</span><small>${count('note','all').toLocaleString('vi-VN')} thẻ đã lưu</small></button>`;
@@ -16,4 +17,3 @@ function cardsPage(){
  <button class="deck-start" data-deck="start" ${ready.length?'':'disabled'}>${ready.length?`Bắt đầu · ${window.AURORA_FC.size===0?ready.length:Math.min(window.AURORA_FC.size,ready.length)} thẻ →`:note&&!all.length?'Sổ tay chưa có thẻ nào':'Không có thẻ phù hợp bộ lọc'}</button></section>
  <details class="fc-extra-decks"><summary>Bộ luyện bổ trợ</summary><div class="course-actions"><button data-deck="hira">Hiragana</button><button data-deck="kata">Katakana</button><button data-deck="fv">Từ trọng tâm N2</button><button data-deck="fg">Mẫu câu trọng tâm N2</button></div></details></div>`;
 }
-

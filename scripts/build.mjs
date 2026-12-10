@@ -21,7 +21,7 @@ if (grammar.length !== 126 || new Set(grammar.map(item => [item.pattern, item.fo
   throw new Error('BJT grammar dataset must contain 126 unique patterns');
 }
 const grammarView = await readFile('bjt-grammar-view.js', 'utf8');
-let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.44-bjt-vivid-dedupe-20261208');
+let html = home.replace(/(name="nihongo-app-version" content=")[^"]+/, (_, prefix) => prefix + '20.45-aurora-ai-bubble-20261210');
 const oldBjtThemeStart = '#bjtApp{--bg:#111916!important;';
 const oldBjtThemeEnd = '.app-footer{color:#8a9d8d}';
 const themeStart = html.indexOf(oldBjtThemeStart), themeEnd = html.indexOf(oldBjtThemeEnd, themeStart);
@@ -133,6 +133,16 @@ html=html.replace(oldPatterns,bjtPatternView);
 const coursePage=/function cardsPage\(\)\{[\s\S]*?(?=function kanaCards\(kata\)\{)/;
 if(!coursePage.test(html))throw new Error('Flashcard library page not found');
 html=html.replace(coursePage,libraryView+'\n');
+const bubbleDeckAnchor = 'return mix.map(([k,x])=>courseCard(lev,k,x))}';
+if (html.split(bubbleDeckAnchor).length !== 2) throw new Error('Aurora deck integration point not found');
+html = html.replace(bubbleDeckAnchor, `const bubbleRows=(()=>{try{return JSON.parse(localStorage.getItem('aurora_ai_bubble_v1')||'{}').cards||[]}catch{return[]}})();
+const baseTerms=new Set([...d.vocab.map(x=>x.kanji),...d.grammar.map(x=>x.grammar)].map(x=>String(x||'').normalize('NFKC').replace(/[\\s\\p{P}\\p{S}]/gu,'').toLowerCase()));
+const videoCards=DS.unit<0?bubbleRows.filter(c=>c.level===lev&&(DS.type==='all'||c.kind===DS.type)&&!baseTerms.has(String(c.jp||'').normalize('NFKC').replace(/[\\s\\p{P}\\p{S}]/gu,'').toLowerCase())).map(c=>plainCard(lev+'|bubble|'+c.id,{term:c.jp,reading:c.reading||'',meaning:c.meaning||'',example:c.example||c.jp,exampleMeaning:c.exampleMeaning||c.meaning||'',extra:c.note?[['Ghi chú video',c.note]]:[],tag:'Video · '+lev})):[];
+return [...mix.map(([k,x])=>courseCard(lev,k,x)),...videoCards]}`);
+const bubbleRegistryAnchor = 'window.AURORA_DATA_KEYS=Object.freeze([';
+if (html.split(bubbleRegistryAnchor).length !== 2) throw new Error('Aurora backup registry not found');
+html = html.replace(bubbleRegistryAnchor, bubbleRegistryAnchor + "'aurora_ai_bubble_v1',");
+
 const sizeHandlerOld="root.addEventListener('change',e=>{const k=e.target.dataset.ds;if(!k)return;if(k==='size')window.AURORA_FC.size=+e.target.value;else DS[k]=k==='unit'?+e.target.value:e.target.value;cardsPage()});";
 if(!html.includes(sizeHandlerOld))throw new Error('Flashcard library size handler not found');
 html=html.replace(sizeHandlerOld,sizeHandlerOld.replace("window.AURORA_FC.size=+e.target.value","window.AURORA_FC.size=e.target.value==='all'?0:Number(e.target.value)"));
@@ -174,6 +184,12 @@ html=html.replace('</body>',vividTheme.replaceAll('#bjtApp','body.theme-light #b
 await mkdir('public', {recursive: true});
 await writeFile('public/index.html', html);
 await writeFile('public/study-lab.html', studyLab);
+const bubbleFiles = ['index.html','bubble.css','bubble.js','manifest.webmanifest','sw.js','icon.svg','privacy.md'];
+const extensionFiles = ['manifest.json','popup.html','popup.css','popup.js','background.js','content.js','README.md','icon.svg'];
+await mkdir('public/ai-bubble/extension', {recursive: true});
+await Promise.all(bubbleFiles.map(file => copyFile('aurora-ai-bubble/' + file, 'public/ai-bubble/' + file)));
+await Promise.all(extensionFiles.map(file => copyFile('aurora-ai-bubble/extension/' + file, 'public/ai-bubble/extension/' + file)));
+
 
 
 await mkdir('public', {recursive: true});
