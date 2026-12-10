@@ -3,6 +3,16 @@ import {runInNewContext} from 'node:vm';
 
 const gameFiles = ['app.mjs', 'engine.mjs', 'study.mjs', 'world.mjs', 'activities.mjs', 'stories.mjs', 'game.css', 'entry.js'];
 const connections = [
+  ["function open(){previousFocus=document.activeElement;dialog.hidden=false;", `function open(term){if(typeof term==='string'){inp.value=query=term;level=kind='';document.getElementById('paletteLevel').value='';document.getElementById('paletteKind').value='';limit=20;}previousFocus=document.activeElement;dialog.hidden=false;`],
+  ["else if(a.fc==='speak')speak();", `else if(a.fc==='speak')speak();
+   else if(a.fc==='lookup'){const c=current();if(c)window.AURORA_SEARCH?.open(c.term)}
+   else if(a.fc==='note'){const c=current();if(c){
+     const tag=String(c.tag||'');
+     window.AURORA_NOTEBOOK?.capture({term:c.term,reading:c.reading||'',meaning:c.meaning||'',example:c.example||'',
+       translation:c.exampleMeaning||'',kind:/ngữ pháp/i.test(tag)?'grammar':'word',
+       level:tag.match(/BJT|N[1-5]/)?.[0]||'Khác',source:'Flashcard · '+tag});
+   }}`],
+  ['.fc-top{display:flex;', '.fc-quick-tools{display:flex;gap:4px;flex:none}.fc-quick-tools button{min-width:44px;min-height:44px;padding:3px 5px}.fc-top{display:flex;'],
   ['window.BJT_STUDIO={open,close,bankSize:bank.length,validateImport,', `window.BJT_STUDIO={open,close,bankSize:bank.length,validateImport,
 gameItems:()=>bank.map(q=>({...q,uid:'bjt:'+q.id,origin:'bjt',level:'BJT',source:'BJT · '+chapterName(q),note:q.explanation||q.reasons?.[q.answer]||'',reviewed:!!S.attempts[q.id]?.total,wrongAt:S.attempts[q.id]?.last===false?S.attempts[q.id].updated:0})),
 gameVocabulary:()=>vocab,`],
@@ -14,7 +24,7 @@ gameVocabulary:()=>vocab,`],
   [".filter(d=>!/^auroraPen/.test(d.id)&&d.id!=='quietRestDialog')", ".filter(d=>!d.classList.contains('gc')&&!/^auroraPen/.test(d.id)&&d.id!=='quietRestDialog')"],
   [".filter(d=>d.id!=='auroraPenSelect').at(-1)", ".filter(d=>!d.classList.contains('gc')&&d.id!=='auroraPenSelect').at(-1)"],
   ['window.AURORA_DATA_KEYS=Object.freeze([', "window.AURORA_DATA_KEYS=Object.freeze(['aurora_game_center_v1',"],
-  ['20.45-aurora-ai-bubble-20261210', '20.46-game-center-20261211'],
+  ['20.45-aurora-ai-bubble-20261210', '20.47-game-center-20261211'],
   ['</body>', '<script src="/game-center/entry.js" defer></script></body>'],
 ];
 
