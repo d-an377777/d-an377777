@@ -34,7 +34,7 @@ async function send(force=false) {
     const key=await crypto.subtle.importKey('raw',encoder.encode(secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
     const signature=hex(new Uint8Array(await crypto.subtle.sign('HMAC',key,encoder.encode(payload))));
     if(!active||cfg.token!==secret)return;
-    const result=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload,signature}),keepalive:true,cache:'no-store',signal:AbortSignal.timeout(16000)});
+    const result=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload,signature}),keepalive:true,cache:'no-store',signal:AbortSignal.timeout(45000)});
     const reply=await result.json();
     if(!result.ok||reply.ok!==true)throw Error(reply.error||'Chưa ghi được vào Google Sheets.');
     if(cfg.token!==secret||!active)return;

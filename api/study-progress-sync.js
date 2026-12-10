@@ -24,7 +24,7 @@ module.exports=async function handler(req,res) {
   if (!timingSafeEqual(signature,Buffer.from(body.signature,'hex')))
     return res.status(403).json({error:'Mã ghép không đúng. Bấm Ngừng chia sẻ, rồi nhập lại mã trên máy này.'});
   try {
-    const signal=AbortSignal.timeout(12500);
+    const signal=AbortSignal.timeout(33000);
     let response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({payload:body.payload,signature:body.signature}),redirect:'manual',signal});
     if ([301,302,303].includes(response.status)) {
       const next=new URL(response.headers.get('Location')||'');

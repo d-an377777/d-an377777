@@ -1,4 +1,9 @@
 {
   "buildCommand": "node scripts/build.mjs",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "functions": {
+    "api/study-progress-sync.js": {
+      "maxDuration": 45
+    }
+  }
 }
