@@ -24,6 +24,9 @@ function band(item) {
     return item.bjtSection === 'scene' ? 1 : 3;
   }
   if (item.origin === 'grammar') return item.text.length > 8 ? 4 : 3;
+  const kanjiCount = (item.text.match(/\p{Script=Han}/gu) || []).length;
+  if (kanjiCount >= 5 || item.text.length >= 10) return 5;
+  if (kanjiCount >= 4 || item.text.length >= 6) return 4;
   if (item.text.length === 1) return 0;
   if (item.text.length === 2) return 1;
   return item.text.length < 5 ? 2 : 3;
@@ -148,7 +151,7 @@ export function createStudy(window, document, original, lab = {cards: {}, questi
     return {item, label: item.text, prompt: mode === 'rhythm' ? label : clozeLine
       ? clozeLine.replace(item.text, '＿＿＿') : reverse ? item.meaning : item.text,
       instruction: label, audio: mode === 'rhythm' ? item.text : '',
-      skill: mode === 'rhythm' ? 'listen' : key === 'reading' ? 'reading' : skillFor(item),
+      skill: mode === 'rhythm' ? 'listen' : key === 'reading' ? (mode === 'battle' && kanji ? 'kanji' : 'reading') : skillFor(item),
       choices: shuffle([{value: correct, correct: true}, ...candidates.map(q => ({value: q[key], correct: false}))]),
       correct, explanation: [item.text, item.reading, item.meaning, item.note].filter(Boolean).join(' · ')};
   }

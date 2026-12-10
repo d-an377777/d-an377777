@@ -11,6 +11,8 @@ gameVocabulary:()=>vocab,`],
   ['const previous=state.srs[q.uid]||q.schedule,result=E.schedule(previous,rating);state.reviewItems[q.uid]',
     'const shared=state.srs[q.uid],previous=(q.schedule?.updated||0)>(shared?.updated||0)?q.schedule:shared||q.schedule,result={...E.schedule(previous,rating),sourceStamp:q.wrongAt||previous?.sourceStamp||0};state.reviewItems[q.uid]'],
   ["function frame(d){if(/^auroraPen/.test(d.id)", "function frame(d){if(d.classList.contains('gc')||/^auroraPen/.test(d.id)"],
+  [".filter(d=>!/^auroraPen/.test(d.id)&&d.id!=='quietRestDialog')", ".filter(d=>!d.classList.contains('gc')&&!/^auroraPen/.test(d.id)&&d.id!=='quietRestDialog')"],
+  [".filter(d=>d.id!=='auroraPenSelect').at(-1)", ".filter(d=>!d.classList.contains('gc')&&d.id!=='auroraPenSelect').at(-1)"],
   ['window.AURORA_DATA_KEYS=Object.freeze([', "window.AURORA_DATA_KEYS=Object.freeze(['aurora_game_center_v1',"],
   ['20.45-aurora-ai-bubble-20261210', '20.46-game-center-20261211'],
   ['</body>', '<script src="/game-center/entry.js" defer></script></body>'],
@@ -23,6 +25,7 @@ export async function buildGameCenter() {
     if (!home.includes(anchor)) throw Error('Game Center integration point missing: ' + anchor);
     home = home.replace(anchor, () => replacement);
   }
+  home = home.replaceAll('body dialog:not(#auroraPenSelect)', 'body dialog:not(#auroraPenSelect, .gc)');
   await mkdir('public/game-center', {recursive: true});
   await Promise.all(gameFiles.map(file => copyFile('game-center/' + file, 'public/game-center/' + file)));
   await writeFile(target, home);
