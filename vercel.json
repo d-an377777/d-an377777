@@ -1,0 +1,4 @@
+{
+  "buildCommand": "node scripts/build-private-n1.cjs",
+  "outputDirectory": "dist"
+}
