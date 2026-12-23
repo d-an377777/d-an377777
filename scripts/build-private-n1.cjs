@@ -28,6 +28,9 @@ if(!html.includes('<script id="aurora-private-n1-link">')){
  html=html.slice(0,head+6)+'<script id="aurora-private-n1-link">'+headImport+'</script>'+html.slice(head+6);
 }
 fs.mkdirSync(out,{recursive:true});
+const shelf=fs.readFileSync(path.join(root,'scripts/books.html'),'utf8');
+fs.writeFileSync(path.join(out,'books.html'),shelf);
+html=html.replace('<div class="brand">NIHONGO <span>AURORA</span><small>Một khoảng yên mỗi ngày.</small></div>', '<div class="brand">NIHONGO <span>AURORA</span><a href="/books.html" style="display:block;font:600 14px/30px system-ui;letter-spacing:0;color:#aaebcb;text-decoration:none">▤ Kệ sách ↗</a></div>');
 fs.writeFileSync(path.join(out,'index.html'),html);
 fs.copyFileSync(sw,path.join(out,'aurora-offline-sw.js'));
 fs.copyFileSync(path.join(root,'private-assets/n1-personal.enc'),path.join(out,'n1-personal.enc'));
