@@ -28,11 +28,11 @@ if(!html.includes('<script id="aurora-private-n1-link">')){
  html=html.slice(0,head+6)+'<script id="aurora-private-n1-link">'+headImport+'</script>'+html.slice(head+6);
 }
 fs.mkdirSync(out,{recursive:true});
-const shelf=fs.readFileSync(path.join(root,'scripts/books.html'),'utf8');
-fs.writeFileSync(path.join(out,'books.html'),shelf);
+fs.writeFileSync(path.join(out,'books.html'), '<!doctype html><html lang="vi"><meta charset="utf-8"><title>NIHONGO AURORA</title><script>location.replace("/"+location.hash)</script><a href="/">Về trang học</a></html>');
 fs.copyFileSync(path.join(root,'private-assets/vimai-private.enc'),path.join(out,'vimai-private.enc'));
-html=html.replace('<div class="brand">NIHONGO <span>AURORA</span><small>Một khoảng yên mỗi ngày.</small></div>', '<div class="brand">NIHONGO <span>AURORA</span><a href="/books.html" style="display:block;font:600 14px/30px system-ui;letter-spacing:0;color:#aaebcb;text-decoration:none">▤ Thư viện &amp; Flashcard ↗</a></div>');
+html=require('./integrated-patch.cjs')(html,root);
 fs.writeFileSync(path.join(out,'index.html'),html);
 fs.copyFileSync(sw,path.join(out,'aurora-offline-sw.js'));
 fs.copyFileSync(path.join(root,'private-assets/n1-personal.enc'),path.join(out,'n1-personal.enc'));
 console.log('NIHONGO build: private N1 import enabled.');
+

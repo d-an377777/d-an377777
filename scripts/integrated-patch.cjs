@@ -1,0 +1,37 @@
+function integrateHTML(html,root){
+const fs=require('node:fs'),path=require('node:path');
+const read=n=>fs.readFileSync(path.join(root,'scripts',n),'utf8');
+const one=(a,b)=>{if(html.indexOf(a)<0||html.indexOf(a)!==html.lastIndexOf(a))throw Error('Integration anchor missing or ambiguous: '+a.slice(0,110));html=html.replace(a,()=>b)};
+const embed=(id,s)=>'<script id="'+id+'">'+s+'</script>';
+one('<head>','<head>'+embed('aurora-integrated-head',read('integrated-head.js')));
+const marker='<script id="aurora-private-n1-vocab">';
+const start=html.indexOf(marker),end=html.indexOf('</script>',start)+9;if(start<0||end<9)throw Error('Private data merge missing');
+html=html.slice(0,end)+embed('aurora-integrated-merge',read('integrated-merge.js'))+html.slice(end);
+const f=html.indexOf('<script id="focusBank"'),fe=html.indexOf('</script>',f)+9;if(f<0||fe<9)throw Error('Foundation missing');
+html=html.slice(0,fe)+embed('aurora-integrated-foundation',read('integrated-foundation.js'))+html.slice(fe);
+one('data[lev]={units,vocab,grammar}}}', 'data[lev]={units,vocab,grammar}};for(const lev of ["WORK","LIFE"]){const vocab=window.AURORA_INTEGRATED?.special[lev]||[],groups=[...new Set(vocab.map(x=>x.chapter))];data[lev]={vocab,grammar:[],units:groups.map(title=>({title,vocabulary:vocab.filter(x=>x.chapter===title),grammar:[]}))}};for(const m of window.AURORA_INTEGRATED?.migration||[]){const k=m.lev+"|"+(m.g?"g|":"")+m.term;if(!state.cards[k]&&m.prior.status)state.cards[k]={level:m.prior.status==="known"?4:0,due:Date.now()+(m.prior.status==="known"?604800000:0),lapses:m.prior.status==="hard"?1:0}}}');
+one("if(!note){if(DS.level!==state.level)", "if(!note){if(!['WORK','LIFE'].includes(DS.level)&&DS.level!==state.level)");
+one("a=v.filter(x=>x.kanji&&x.nghia).map(x=>['v',x])", "a=v.filter(x=>x.kanji&&x.nghia&&(DS.type==='phrase'?x.integratedPhrase:DS.type==='vocab'?!x.integratedPhrase:true)).map(x=>['v',x])");
+one("g=DS.type==='vocab'||privateOnly?[]", "g=DS.type==='vocab'||DS.type==='phrase'||privateOnly?[]");
+one("const d=data[lev],base=type==='vocab'?d.vocab.length:type==='grammar'?d.grammar.length:d.vocab.length+d.grammar.length", "const d=data[lev],base=type==='vocab'?d.vocab.filter(x=>!x.integratedPhrase).length:type==='phrase'?d.vocab.filter(x=>x.integratedPhrase).length:type==='grammar'?d.grammar.length:d.vocab.length+d.grammar.length");
+one("const typeItems=[['all','Từ vựng + ngữ pháp','Ôn kết hợp theo chủ điểm'],['vocab','Từ vựng','Từ mới, cách đọc, ví dụ'],['grammar','Ngữ pháp','Cấu trúc, sắc thái, ví dụ']];", "const typeItems=['WORK','LIFE'].includes(DS.level)?[['all','Tất cả','Học theo chủ đề'],['vocab','Từ vựng','Từ và nghĩa'],['phrase','Câu giao tiếp','Luyện câu thực tế']]:[['all','Từ vựng + ngữ pháp','Ôn kết hợp theo chủ điểm'],['vocab','Từ vựng','Từ mới, cách đọc, ví dụ'],['grammar','Ngữ pháp','Cấu trúc, sắc thái, ví dụ']];");
+const extraFolder=' <button class="fc-folder ${DS.level===\'WORK\'?\'is-active\':\'\'}" data-deck-level="WORK"><span class="fc-folder-code">職</span><span class="fc-folder-name">Tiếng Nhật chuyên ngành</span><small>${count(\'WORK\',\'all\').toLocaleString(\'vi-VN\')} thẻ · chọn ngành</small></button><button class="fc-folder ${DS.level===\'LIFE\'?\'is-active\':\'\'}" data-deck-level="LIFE"><span class="fc-folder-code">話</span><span class="fc-folder-name">Giao tiếp đời sống</span><small>${count(\'LIFE\',\'all\').toLocaleString(\'vi-VN\')} thẻ</small></button>';
+one('${bjtHtml}${noteHtml}</div>', '${bjtHtml}'+extraFolder+'${noteHtml}</div>');
+one("DS.level=b.dataset.deckLevel;DS.unit=-1;cardsPage()", "DS.level=b.dataset.deckLevel;DS.unit=-1;DS.type='all';cardsPage()");
+one("function openDecks(){enter();DS.level=state.level;DS.unit=-1;cardsPage();window.scrollTo({top:0})}", "function openDecks(level){enter();DS.level=data[level]?level:state.level;DS.unit=-1;DS.type='all';cardsPage();window.scrollTo({top:0})}");
+one("window.AURORA_DECKS={open:openDecks};", "window.AURORA_DECKS={open:openDecks};document.addEventListener('click',e=>{const b=e.target.closest('[data-deck-direct]');if(b){e.preventDefault();openDecks(b.dataset.deckDirect)}},true);");
+one("tag:lev+(g?' · Ngữ pháp':x.privateN1?' · Từ nhập riêng':'')", "tag:({WORK:'Chuyên ngành',LIFE:'Giao tiếp'}[lev]||lev)+(g?' · Ngữ pháp':x.integratedPhrase?' · Câu giao tiếp':'')+(x.integrated&&x.chapter?' · '+x.chapter:'')");
+one("['N5','N4','N3','N2','N1'].map(lev=>`<button class=\"fc-folder", "['N2','N1','N3','N4','N5'].map(lev=>`<button class=\"fc-folder");
+one('Bộ BJT đã gộp từ vựng và 126 mẫu ngữ pháp.', 'Từ vựng và mẫu câu trong công việc.');
+one('Chuyển giữa từ vựng và ngữ pháp của cấp độ đang chọn.', 'Chọn loại nội dung phù hợp với mục tiêu.');
+one('Chọn thư mục, chọn loại kiến thức, rồi bắt đầu học. Tiến độ được lưu riêng cho từng bộ.', 'Chọn chủ điểm rồi bắt đầu hoặc tiếp tục ôn tập.');
+one('Chọn cấp độ JLPT, BJT hoặc sổ tay cá nhân.', 'JLPT, BJT, chuyên ngành, giao tiếp và sổ tay.');
+const quick='<section class="integrated-home"><h2>Khám phá kiến thức</h2><div class="path-grid"><button data-deck-direct="BJT"><strong>BJT</strong><small>Tiếng Nhật thương mại</small></button><button data-deck-direct="N2"><strong>JLPT N2</strong><small>Từ vựng &amp; ngữ pháp</small></button><button data-deck-direct="WORK"><strong>Chuyên ngành</strong><small>Cơ khí, xây dựng, Kaigo…</small></button><button data-deck-direct="LIFE"><strong>Giao tiếp</strong><small>Tình huống đời sống</small></button></div></section>';
+one('<div class="ui-review-row"><button type="button" data-ss="due">',quick+'<div class="ui-review-row"><button type="button" data-ss="due">');
+one('<small>Một khoảng yên mỗi ngày.</small>','<small>日本語 · Học mỗi ngày</small>');
+one('N5 → N1 · BJT · Sổ tay','JLPT · BJT · Công việc');
+one('</body>','<style id="integrated-theme">'+read('integrated.css')+'</style></body>');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'21.0-integrated-learning-20261224');
+return html;
+}
+module.exports=integrateHTML;

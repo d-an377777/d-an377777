@@ -1,0 +1,23 @@
+:root{color-scheme:dark;--aurora-accent:#8fe1c4}
+body:not(.theme-light){--bg:#101a23;--panel:#182735;--line:#314757;--ink:#edf6f6;--muted:#a9bec8;--green:#8fe1c4;--gold:#efbd7d;--quiet-bg:#101a23;--quiet-panel:#182735;--quiet-raised:#213645;--quiet-line:#314757;--quiet-text:#edf6f6;--quiet-muted:#a9bec8;--quiet-accent:#8fe1c4;--quiet-green:#8fe1c4;background:#101a23!important}
+body.theme-light{color-scheme:light;--bg:#f5f7f4;--panel:#fff;--line:#dbe4df;--ink:#20362d;--muted:#536e62;--green:#23785e;--quiet-bg:#f5f7f4;--quiet-panel:#fff;--quiet-raised:#ebf2ed;--quiet-line:#dbe4df;--quiet-text:#20362d;--quiet-muted:#536e62;--quiet-accent:#23785e;--quiet-green:#23785e;background:#f5f7f4!important}
+body .app-header{background:var(--quiet-panel,var(--panel))!important;border-bottom:1px solid var(--quiet-line,var(--line));box-shadow:none!important}
+body .header-inner{max-width:1240px!important;gap:14px}
+body .brand{font-size:17px!important;font-weight:800!important;letter-spacing:.045em!important}
+body main.shell{max-width:1240px!important;padding-top:24px}
+body :is(.card,.course-hero,.course-top,.fc-library-section,.ui-review-row>button,.ui-resume,.ui-page-heading,.ui-module-card){border-radius:18px!important;box-shadow:none!important}
+body #quietHome .ui-resume{background:linear-gradient(125deg,#173e46,#1b5550 65%,#244b67)!important;color:#f4fffa!important;border:0!important;padding:clamp(22px,4vw,38px)!important}
+body #quietHome .ui-resume :is(h2,p,span,small){color:#f4fffa!important}
+body #quietHome .ui-resume-stamp{opacity:.75}
+body #quietHome .ui-page-heading h1{font-size:clamp(27px,4vw,42px)!important;letter-spacing:-.035em}
+body #quietHome .ui-page-heading>div>p,body #courseView .fc-library-kicker,body #courseView .fc-library-section-head>span{display:none!important}
+body #courseView .fc-library-head{align-items:center!important}
+body #courseView .fc-library-section{background:var(--quiet-panel)!important;border:1px solid var(--quiet-line)!important;padding:clamp(14px,3vw,24px)!important}
+body #courseView .fc-folder,body #courseView .fc-type-card{background:var(--quiet-raised)!important;color:var(--quiet-text)!important;border:1px solid var(--quiet-line)!important;box-shadow:none!important;min-height:96px!important}
+body #courseView .fc-folder.is-active,body #courseView .fc-type-card.is-active{border:2px solid var(--quiet-accent)!important;background:color-mix(in srgb,var(--quiet-panel) 82%,var(--quiet-accent))!important}
+body #courseView :is(.fc-folder-code,.fc-type-card small){color:var(--quiet-accent)!important}
+body #courseView .fc-library-summary>div{background:var(--quiet-raised)!important;border:1px solid var(--quiet-line)!important}
+body #courseView .deck-start{background:var(--quiet-accent)!important;color:var(--quiet-bg)!important;border:0!important;box-shadow:none!important}
+body #courseView .fc-special-folders{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.integrated-home{margin:18px 0 24px}.integrated-home h2{font-size:19px;margin:0 0 11px;color:var(--quiet-text)}.integrated-home .path-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.integrated-home button{display:flex;flex-direction:column;gap:7px;align-items:flex-start;text-align:left;min-height:112px;border:1px solid var(--quiet-line)!important;background:var(--quiet-panel)!important;color:var(--quiet-text)!important;border-radius:16px;padding:15px!important}.integrated-home button strong{font-size:18px;color:var(--quiet-accent)}.integrated-home button small{color:var(--quiet-muted);line-height:1.35}.integrated-notice{position:fixed;z-index:2147483000;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;max-width:580px;margin:auto;background:#16644e;color:white;padding:14px 18px;border-radius:12px;box-shadow:0 8px 30px #0004}
+@media(max-width:700px){body main.shell{padding:14px 12px 100px!important}body .header-inner{padding:12px!important}body .main-nav{gap:4px!important}body .main-nav button{min-height:44px;padding:8px!important;font-size:12px!important}body #courseView .fc-folder-grid:not(.fc-special-folders){grid-template-columns:repeat(3,minmax(0,1fr))!important}body #courseView .fc-type-grid{grid-template-columns:1fr!important}body #courseView .fc-type-card{min-height:0!important;gap:4px!important}body #courseView .fc-library-head p{display:none!important}.integrated-home .path-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.integrated-home button{min-height:96px}.integrated-home button strong{font-size:16px}}
