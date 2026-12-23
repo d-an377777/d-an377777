@@ -33,12 +33,16 @@ one('Bộ BJT đã gộp từ vựng và 126 mẫu ngữ pháp.', 'Từ vựng v
 one('Chuyển giữa từ vựng và ngữ pháp của cấp độ đang chọn.', 'Chọn loại nội dung phù hợp với mục tiêu.');
 one('Chọn thư mục, chọn loại kiến thức, rồi bắt đầu học. Tiến độ được lưu riêng cho từng bộ.', 'Chọn chủ điểm rồi bắt đầu hoặc tiếp tục ôn tập.');
 one('Chọn cấp độ JLPT, BJT hoặc sổ tay cá nhân.', 'JLPT, BJT, chuyên ngành, giao tiếp và sổ tay.');
-const quick='<section class="integrated-home"><h2>Khám phá kiến thức</h2><div class="path-grid"><button data-deck-direct="BJT"><strong>BJT</strong><small>Tiếng Nhật thương mại</small></button><button data-deck-direct="N2"><strong>JLPT N2</strong><small>Từ vựng &amp; ngữ pháp</small></button><button data-deck-direct="WORK"><strong>Chuyên ngành</strong><small>Cơ khí, xây dựng, Kaigo…</small></button><button data-deck-direct="LIFE"><strong>Giao tiếp</strong><small>Tình huống đời sống</small></button></div></section>';
+const quick='<section class="integrated-home"><h2>Học theo chủ đề</h2><div class="path-grid"><button data-full-study="BJT"><strong>BJT</strong><small>Tiếng Nhật thương mại</small></button><button data-full-study="N2"><strong>JLPT N2</strong><small>Từ vựng &amp; ngữ pháp</small></button><button data-full-study="WORK"><strong>Chuyên ngành</strong><small>Cơ khí, xây dựng, Kaigo…</small></button><button data-full-study="LIFE"><strong>Giao tiếp</strong><small>Tình huống đời sống</small></button></div></section>';
 one('<div class="ui-review-row"><button type="button" data-ss="due">',quick+'<div class="ui-review-row"><button type="button" data-ss="due">');
 one('<small>Một khoảng yên mỗi ngày.</small>','<small>日本語 · Học mỗi ngày</small>');
 one('N5 → N1 · BJT · Sổ tay','JLPT · BJT · Công việc');
-one('</body>','<style id="integrated-theme">'+read('integrated.css')+'</style></body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'21.2-integrated-learning-20261224');
+one('<button data-deck="hub">← Lộ trình</button>',"<div class=\"course-actions\"><button data-full-study=\"${DS.level==='note'?state.level:DS.level}\">Bài học theo chủ đề</button><button data-deck=\"hub\">← Lộ trình</button></div>");
+one("const actions=\`<div class=\"course-actions\">\${button('hub','Lộ trình học')}","const actions=\`<div class=\"course-actions\"><button data-full-study=\"${state.level}\">Bài học theo chủ đề</button>${button('hub','Lộ trình học')}");
+one("const tabs=[['home','Trang chính']","const tabs=[['full','Bài học đầy đủ'],['home','Trang chính']");
+one("window.AURORA_DATA_KEYS=Object.freeze([","window.AURORA_DATA_KEYS=Object.freeze(['aurora_full_lessons_v1',");
+one('</body>','<style id="integrated-theme">'+read('integrated.css')+'</style><style id="aurora-full-study-css">'+read('full-study.css')+'</style>'+embed('aurora-full-study',read('full-study.js'))+'</body>');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'22.0-full-study-20261224');
 return html;
 }
 module.exports=integrateHTML;

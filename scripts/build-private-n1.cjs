@@ -30,6 +30,7 @@ if(!html.includes('<script id="aurora-private-n1-link">')){
 fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'books.html'), '<!doctype html><html lang="vi"><meta charset="utf-8"><title>NIHONGO AURORA</title><script>location.replace("/"+location.hash)</script><a href="/">Về trang học</a></html>');
 fs.copyFileSync(path.join(root,'private-assets/vimai-private.enc'),path.join(out,'vimai-private.enc'));
+fs.cpSync(path.join(root,'private-assets/study-content'),path.join(out,'study-content'),{recursive:true});
 html=require('./integrated-patch.cjs')(html,root);
 fs.writeFileSync(path.join(out,'index.html'),html);
 fs.copyFileSync(sw,path.join(out,'aurora-offline-sw.js'));
