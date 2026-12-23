@@ -20,12 +20,14 @@ one('${bjtHtml}${noteHtml}</div>', '${bjtHtml}'+extraFolder+'${noteHtml}</div>')
 one("const lev=DS.level;if(lev==='note')", "const lev=DS.level;if(DS.type==='kanji')return (data[lev].kanji||[]).map(x=>courseCard(lev,'k',x));if(lev==='note')");
 one("const g=kind==='g',term=g?x.grammar:x.kanji,k=lev+'|'+(g?'g|':'')+term,uid=(g?'grammar:':'vocab:')+lev+':'+term", "const g=kind==='g',isK=kind==='k',term=g?x.grammar:x.kanji,k=lev+'|'+(g?'g|':isK?'k|':'')+term,uid=(g?'grammar:':isK?'kanji:':'vocab:')+lev+':'+term");
 one("['Nghĩa hội thoại',x.kaiwaMeaning]]:[],tag:", "['Nghĩa hội thoại',x.kaiwaMeaning]]:x.integratedNote?[['Ghi chú cá nhân',x.integratedNote]]:[],tag:");
+one("<div class=\"deck-form\">${note?'':","<div class=\"deck-form\">${note||DS.type==='kanji'?'':");
+one("<small>${count(lev,'all').toLocaleString('vi-VN')} thẻ</small>", "<small>${count(lev,'all').toLocaleString('vi-VN')} thẻ · ${(data[lev].kanji||[]).length.toLocaleString('vi-VN')} Kanji</small>");
 one("DS.type=b.dataset.deckType;cardsPage()", "DS.type=b.dataset.deckType;if(DS.type==='kanji')DS.unit=-1;cardsPage()");
 one("DS.level==='note'?'Sổ tay':DS.level+", "DS.level==='note'?'Sổ tay':({WORK:'Chuyên ngành',LIFE:'Giao tiếp'}[DS.level]||DS.level)+");
 one("DS.level=b.dataset.deckLevel;DS.unit=-1;cardsPage()", "DS.level=b.dataset.deckLevel;DS.unit=-1;DS.type='all';cardsPage()");
 one("function openDecks(){enter();DS.level=state.level;DS.unit=-1;cardsPage();window.scrollTo({top:0})}", "function openDecks(level){enter();DS.level=data[level]?level:state.level;DS.unit=-1;DS.type='all';cardsPage();window.scrollTo({top:0})}");
 one("window.AURORA_DECKS={open:openDecks};", "window.AURORA_DECKS={open:openDecks};document.addEventListener('click',e=>{const b=e.target.closest('[data-deck-direct]');if(b){e.preventDefault();openDecks(b.dataset.deckDirect)}},true);");
-one("tag:lev+(g?' · Ngữ pháp':x.privateN1?' · Từ nhập riêng':'')", "tag:({WORK:'Chuyên ngành',LIFE:'Giao tiếp'}[lev]||lev)+(g?' · Ngữ pháp':isK?' · Kanji':x.integratedPhrase?' · Câu giao tiếp':'')+(x.integrated&&x.chapter?' · '+x.chapter:'')");
+one("tag:lev+(g?' · Ngữ pháp':x.privateN1?' · Từ nhập riêng':'')", "tag:({WORK:'Chuyên ngành',LIFE:'Giao tiếp'}[lev]||lev)+(g?' · Ngữ pháp':isK?' · Kanji':x.integratedPhrase?' · Câu giao tiếp':'')+(x.integrated&&x.chapter&&!isK?' · '+x.chapter:'')");
 one("['N5','N4','N3','N2','N1'].map(lev=>`<button class=\"fc-folder", "['N2','N1','N3','N4','N5'].map(lev=>`<button class=\"fc-folder");
 one('Bộ BJT đã gộp từ vựng và 126 mẫu ngữ pháp.', 'Từ vựng và mẫu câu trong công việc.');
 one('Chuyển giữa từ vựng và ngữ pháp của cấp độ đang chọn.', 'Chọn loại nội dung phù hợp với mục tiêu.');
@@ -36,7 +38,7 @@ one('<div class="ui-review-row"><button type="button" data-ss="due">',quick+'<di
 one('<small>Một khoảng yên mỗi ngày.</small>','<small>日本語 · Học mỗi ngày</small>');
 one('N5 → N1 · BJT · Sổ tay','JLPT · BJT · Công việc');
 one('</body>','<style id="integrated-theme">'+read('integrated.css')+'</style></body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'21.1-integrated-learning-20261224');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'21.2-integrated-learning-20261224');
 return html;
 }
 module.exports=integrateHTML;
