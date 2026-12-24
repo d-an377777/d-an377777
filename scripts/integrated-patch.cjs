@@ -42,7 +42,7 @@ one("const actions=\`<div class=\"course-actions\">\${button('hub','Lộ trình 
 one("const tabs=[['home','Trang chính']","const tabs=[['full','Bài học đầy đủ'],['home','Trang chính']");
 one("window.AURORA_DATA_KEYS=Object.freeze([","window.AURORA_DATA_KEYS=Object.freeze(['aurora_full_lessons_v1',");
 one('</body>','<style id="integrated-theme">'+read('integrated.css')+'</style><style id="aurora-full-study-css">'+read('full-study.css')+'</style>'+embed('aurora-full-study',read('full-study.js'))+'</body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'22.1-auto-study-access-20261224');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'22.2-code-access-20261224');
 return html;
 }
 module.exports=integrateHTML;
