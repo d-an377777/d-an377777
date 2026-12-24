@@ -70,8 +70,27 @@
  .fs-example-vi{font-size:14px}
  .fs-card-examples{padding-top:8px;margin-top:10px}
  .fs-example+.fs-example{margin-top:7px}
- /* Floating controls were covering the inline listen buttons on iPhone. */
- body:has(#fullStudyView:not([hidden]) #fsReader) #auroraPen,
+}
+
+/* Mobile reader: persistent tools in their own rail, separate from inline audio. */
+@media(max-width:760px){
+ body:has(#fullStudyView:not([hidden]) #fsReader){--fs-tool-bottom:calc(var(--study-bottom-inset,0px) + 8px);--fs-tool-size:46px}
+ #fullStudyView:has(#fsReader){padding-bottom:calc(164px + env(safe-area-inset-bottom,0px))}
+ #fullStudyView:has(#fsReader)::after{content:"";position:fixed;inset:auto 0 var(--study-bottom-inset,0px);height:62px;z-index:9996;background:var(--quiet-panel,#162631);border-top:1px solid var(--quiet-line,#314954);pointer-events:none;box-sizing:border-box}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #auroraPenDock,
  body:has(#fullStudyView:not([hidden]) #fsReader) #studyLens,
- body:has(#fullStudyView:not([hidden]) #fsReader) #musicDock{display:none!important}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #musicDock[data-expanded=false]{
+  top:auto!important;right:auto!important;bottom:var(--fs-tool-bottom)!important;width:var(--fs-tool-size)!important;height:var(--fs-tool-size)!important;min-width:var(--fs-tool-size)!important;min-height:var(--fs-tool-size)!important;opacity:1!important;transform:none!important;margin:0!important;
+ }
+ body:has(#fullStudyView:not([hidden]) #fsReader) #auroraPenDock{display:flex!important;left:calc(50% - 87px)!important;z-index:12030}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #auroraPen{display:grid!important;place-items:center;width:46px!important;height:46px!important;min-height:46px!important;font-size:24px!important;padding:0!important;opacity:1!important}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #studyLens{display:grid!important;place-items:center;left:calc(50% - 23px)!important;padding:11px!important;border-radius:50%!important;z-index:10000}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #musicDock[data-expanded=false]{display:block!important;left:calc(50% + 41px)!important;z-index:10000}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #musicDock[data-expanded=false] .music-orb{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;font-size:22px!important;opacity:1!important}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #musicDock[data-expanded=false] .music-orb::after{inset:-7px}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #musicDock[data-expanded=true]{display:block!important;top:auto!important;right:auto!important;left:12px!important;bottom:calc(var(--study-bottom-inset,0px) + 70px)!important;width:min(460px,calc(100vw - 24px))!important;max-height:calc(100dvh - var(--study-bottom-inset,0px) - 90px)!important;z-index:12031}
+ body:has(#fullStudyView:not([hidden]) #fsReader) #studyPocket:not([hidden]){z-index:12032;max-height:calc(100dvh - var(--study-bottom-inset,0px) - 90px)!important}
+ /* Native keyboard should not be covered by fixed reader tools. */
+ body.mobile-keyboard #fullStudyView:has(#fsReader)::after{display:none}
+ body.mobile-keyboard:has(#fullStudyView:not([hidden]) #fsReader) :is(#auroraPenDock,#studyLens,#musicDock[data-expanded=false]){display:none!important}
 }
