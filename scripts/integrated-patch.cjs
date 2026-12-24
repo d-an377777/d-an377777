@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 const read=n=>fs.readFileSync(path.join(root,'scripts',n),'utf8');
 const one=(a,b)=>{if(html.indexOf(a)<0||html.indexOf(a)!==html.lastIndexOf(a))throw Error('Integration anchor missing or ambiguous: '+a.slice(0,110));html=html.replace(a,()=>b)};
 const embed=(id,s)=>'<script id="'+id+'">'+s+'</script>';
-one('<head>','<head>'+embed('aurora-integrated-head',read('integrated-head.js')));
+one('<head>','<head>'+embed('aurora-integrated-head',read('integrated-head.js').replace('__AURORA_CARDS_REVISION__',require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(root,'private-assets/vimai-private.enc'))).digest('hex'))));
 const marker='<script id="aurora-private-n1-vocab">';
 const start=html.indexOf(marker),end=html.indexOf('</script>',start)+9;if(start<0||end<9)throw Error('Private data merge missing');
 html=html.slice(0,end)+embed('aurora-integrated-merge',read('integrated-merge.js'))+html.slice(end);
@@ -42,7 +42,7 @@ one("const actions=\`<div class=\"course-actions\">\${button('hub','Lộ trình 
 one("const tabs=[['home','Trang chính']","const tabs=[['full','Bài học đầy đủ'],['home','Trang chính']");
 one("window.AURORA_DATA_KEYS=Object.freeze([","window.AURORA_DATA_KEYS=Object.freeze(['aurora_full_lessons_v1',");
 one('</body>','<style id="integrated-theme">'+read('integrated.css')+'</style><style id="aurora-full-study-css">'+read('full-study.css')+'</style>'+embed('aurora-full-study',read('full-study.js'))+'</body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'22.0-full-study-20261224');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'22.1-auto-study-access-20261224');
 return html;
 }
 module.exports=integrateHTML;
