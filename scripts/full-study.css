@@ -29,3 +29,49 @@
 .fs-figure{margin:12px 0;text-align:center}.fs-figure img{max-width:100%;width:auto;max-height:420px;border-radius:10px;object-fit:contain}
 .fs-answer{display:none!important}.show-answers .fs-answer{display:block!important}.show-answers .fs-answer.fs-jp{display:flex!important}.fs-finish{margin:18px 0}.fs-source{text-align:center}
 @media(max-width:700px){.fs-lessons{grid-template-columns:1fr}.fs-filter{grid-template-columns:minmax(0,1fr)}.fs-hero{display:block;padding:17px}.fs-hero button{margin-top:12px;max-width:100%;white-space:normal}.fs-part{padding:16px}.fs-jp>span{font-size:18px}#fullStudyView .fs-reader-nav button{font-size:13px;padding:8px 10px}#fullStudyView .fs-header button{font-size:12px}.fs-reader-actions button{font-size:13px}.fs-header h1{line-height:1.15}}
+
+/* Study-specific layout: one compact card per entry, not one giant PDF-like block. */
+.fs-reader{max-width:780px}
+.fs-part{line-height:1.55;margin:10px 0;padding:18px 20px}
+.fs-line{padding:2px 0;font-size:15px;line-height:1.65}
+.fs-jp>span{font-size:18px;line-height:1.6;overflow-wrap:anywhere}
+.fs-subheading{padding:12px 0 5px;line-height:1.4}
+.fs-reading{margin:0 0 4px;font-size:13px;line-height:1.4}
+.fs-card-page{padding:0!important;background:transparent;border:0;margin:0 0 10px}
+.fs-card-page>.fs-line,.fs-card-page>.fs-subheading,.fs-card-page>.fs-reading{padding:3px 5px}
+.fs-card-page>.fs-subheading{margin:6px 0}
+.fs-vocab-card{background:var(--fs-panel);border:1px solid var(--fs-line);border-radius:15px;margin:9px 0;padding:15px 16px;overflow:hidden}
+.fs-card-term{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fs-card-term>span{font-family:BJTJapanese,'Noto Sans JP',sans-serif;color:var(--fs-accent);font-size:clamp(22px,4vw,28px);font-weight:750;line-height:1.38;overflow-wrap:anywhere;min-width:0}
+.fs-card-meta{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:baseline;margin:5px 0 6px}
+.fs-card-reading{font-family:BJTJapanese,'Noto Sans JP',sans-serif;color:var(--quiet-muted,var(--muted));font-size:16px;line-height:1.4}
+.fs-reading-partial::before{content:'Chú âm: ';font:500 12px system-ui}
+.fs-hanviet{font-size:11.5px;color:var(--quiet-muted,var(--muted));line-height:1.45}
+.fs-hanviet strong{font-size:12.5px;letter-spacing:.015em;color:var(--fs-accent);font-weight:700}
+.fs-card-meaning{margin:4px 0 0;font-size:16px;line-height:1.55;overflow-wrap:anywhere;font-weight:600}
+.fs-card-examples{border-top:1px solid var(--fs-line);margin-top:12px;padding-top:9px}
+.fs-example+.fs-example{margin-top:8px}
+.fs-example-jp>span{font-size:16.5px;line-height:1.5}
+.fs-example-vi{font-size:14px;line-height:1.5;color:var(--quiet-muted,var(--muted));padding:1px 0 0;overflow-wrap:anywhere}
+.fs-card-examples>.fs-line{font-size:14px}
+#fullStudyView .fs-say{width:36px;min-width:36px;min-height:36px;padding:3px;border-radius:9px;display:grid;place-items:center;font-size:17px}
+#fullStudyView .fs-card-term .fs-say{width:40px;min-width:40px;min-height:40px}
+.fs-reader-title p{font-size:13px;line-height:1.45}
+@media(max-width:700px){
+ #fullStudyView{padding-bottom:calc(98px + env(safe-area-inset-bottom));}
+ .fs-reader-title{border-radius:15px;padding:14px}
+ .fs-part{border-radius:13px;padding:12px}
+ .fs-vocab-card{padding:12px 13px;margin:8px 0;border-radius:13px}
+ .fs-card-term>span{font-size:24px}
+ .fs-card-reading{font-size:15px}
+ .fs-card-meta{gap:3px 10px}
+ .fs-card-meaning{font-size:15.5px}
+ .fs-example-jp>span{font-size:16px}
+ .fs-example-vi{font-size:14px}
+ .fs-card-examples{padding-top:8px;margin-top:10px}
+ .fs-example+.fs-example{margin-top:7px}
+ /* Floating controls were covering the inline listen buttons on iPhone. */
+ body:has(#fullStudyView:not([hidden]) #fsReader) #auroraPen,
+ body:has(#fullStudyView:not([hidden]) #fsReader) #studyLens,
+ body:has(#fullStudyView:not([hidden]) #fsReader) #musicDock{display:none!important}
+}

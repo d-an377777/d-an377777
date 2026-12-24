@@ -10,8 +10,10 @@ const decoder=require('node:crypto').createDecipheriv('aes-256-gcm',Buffer.from(
 decoder.setAuthTag(packed.subarray(-16));
 const course=JSON.parse(require('node:zlib').gunzipSync(Buffer.concat([decoder.update(packed.subarray(12,-16)),decoder.final()])).toString('utf8'));
 if(![1,2].includes(course.version)||!Array.isArray(course.cards))throw Error('Public curriculum missing');
-const rows=JSON.stringify(course.cards.map(c=>[c[0],c[1],c[2],c[3],c[5],c[6]])).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
-one('<head>','<head>'+embed('aurora-integrated-head',read('integrated-head.js').replace('__AURORA_PUBLIC_KEY__',publicStudyKey).replace('__AURORA_PUBLIC_ROWS__',()=>rows)));
+const audited=require('./study-audit.cjs').audit(root,publicStudyKey,course.cards);
+const safeJSON=o=>JSON.stringify(o).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
+const rows=safeJSON(audited.rows);
+one('<head>','<head>'+embed('aurora-study-normalize',read('study-normalize.js'))+embed('aurora-hanviet-map','window.AURORA_HANVIET_MAP='+safeJSON(audited.map)+';')+embed('aurora-integrated-head',read('integrated-head.js').replace('__AURORA_PUBLIC_KEY__',publicStudyKey).replace('__AURORA_PUBLIC_ROWS__',()=>rows)));
 const marker='<script id="aurora-private-n1-vocab">';
 const start=html.indexOf(marker),end=html.indexOf('</script>',start)+9;if(start<0||end<9)throw Error('Private data merge missing');
 html=html.slice(0,end)+embed('aurora-integrated-merge',read('integrated-merge.js'))+html.slice(end);
@@ -50,7 +52,7 @@ one("const actions=\`<div class=\"course-actions\">\${button('hub','Lộ trình 
 one("const tabs=[['home','Trang chính']","const tabs=[['full','Bài học đầy đủ'],['home','Trang chính']");
 one("window.AURORA_DATA_KEYS=Object.freeze([","window.AURORA_DATA_KEYS=Object.freeze(['aurora_full_lessons_v1',");
 one('</body>','<style id="integrated-theme">'+read('integrated.css')+'</style><style id="aurora-full-study-css">'+read('full-study.css')+'</style>'+embed('aurora-full-study',read('full-study.js'))+'</body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'22.3-open-study-20261224');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'22.4-study-quality-20261225');
 return html;
 }
 module.exports=integrateHTML;
