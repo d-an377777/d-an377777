@@ -64,8 +64,14 @@ one("u.vocabulary.map(w=>word(w)).join('')","window.AURORA_LEXICON.lessonRows(u.
 one("return{id:k,term,reading:g?'':x.hira||'',hanviet:g?'':window.AURORA_HANVIET(x.kanji,x.hanviet),meaning:mean","return{id:k,term:g?term:window.AURORA_LEXICON.display(term),reading:g?'':window.AURORA_LEXICON.meta(term).readingFix||x.hira||'',hanviet:g?'':window.AURORA_LEXICON.meta(term,window.AURORA_HANVIET(x.kanji,x.hanviet)).hanviet,meaning:mean");
 one("shared(uid,{text:term,meaning:mean,reading:g?'':x.hira||''","shared(uid,{text:g?term:window.AURORA_LEXICON.display(term),meaning:mean,reading:g?'':window.AURORA_LEXICON.meta(term).readingFix||x.hira||''");
 one("x.integratedNote?[['Ghi chú cá nhân',x.integratedNote]]:[],tag:","[...(x.integratedNote?[['Ghi chú cá nhân',x.integratedNote]]:[]),...window.AURORA_LEXICON.details(term)],tag:");
+
+// Lesson footer navigation: use the existing open() and progress mechanism; keep the selected content tab.
+one("<div class=\"course-actions\">${button('test','Làm kiểm tra →')}</div>","<div class=\"course-actions aurora-lesson-footer\">${button('test','Làm kiểm tra →')}<nav class=\"aurora-lesson-nav\" aria-label=\"Chuyển chặng học\"><button type=\"button\" data-unit=\"${cur-1}\" data-lesson-nav ${cur===0?'disabled':''} aria-label=\"Trang trước\">‹ Trang trước</button><span class=\"aurora-lesson-count\" aria-live=\"polite\">Chặng ${cur+1}/${data[state.level].units.length}</span><button type=\"button\" data-unit=\"${cur+1}\" data-lesson-nav ${cur>=data[state.level].units.length-1?'disabled':''} aria-label=\"Trang sau\">Trang sau ›</button></nav></div>");
+one("if(b.dataset.unit!==undefined){open(b.dataset.unit);return}","if(b.dataset.unit!==undefined){if(b.hasAttribute('data-lesson-nav')){const n=Number(b.dataset.unit);if(!Number.isInteger(n)||n<0||n>=data[state.level].units.length||b.disabled)return;root.dataset.lessonRestoreTab=root.querySelector('[data-lesson-tab][aria-selected=\"true\"]')?.dataset.lessonTab||'0';open(n)}else open(b.dataset.unit);return}");
+one("vocab.before(tabs);choose(0)","vocab.before(tabs);const prior=Number(course.dataset.lessonRestoreTab||0);delete course.dataset.lessonRestoreTab;choose(Number.isInteger(prior)&&prior>=0&&prior<panels.length?prior:0)");
+one('<head>','<head><style id="aurora-lesson-nav-css">'+read('lesson-nav.css')+'</style>');
 one('</body>','<style id="aurora-voice-css">'+read('voice.css')+'</style><style id="integrated-theme">'+read('integrated.css')+'</style><style id="aurora-full-study-css">'+read('full-study.css')+'</style>'+embed('aurora-full-study',read('full-study.js'))+'<style id="aurora-picked-review-css">'+read('picked-review.css')+'</style>'+embed('aurora-picked-review',read('picked-review.js'))+'</body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'22.8-lexicon-20261227');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'22.9-lesson-nav-20261227');
 return html;
 }
 module.exports=integrateHTML;
