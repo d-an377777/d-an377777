@@ -48,7 +48,7 @@ function renderItems(parts,doc,lesson){
   return '<div class="'+c+cls+(pure&&k!=='reading'?' fs-jp':'')+'"><span '+(pure?'lang="ja"':'')+'>'+E(t)+'</span>'+(pure&&k!=='reading'&&t.length>1?say():'')+'</div>'
  }
  function card(x){
-  const hv=N.isVocabulary(doc)?N.hv(x.term,x.sourceHV,HV):{text:''};const r=x.reading;
+  const rawHV=N.isVocabulary(doc)?N.hv(x.term,x.sourceHV,HV):{text:''};const lex=window.AURORA_LEXICON.meta(x.term,rawHV.text);const hv={...rawHV,text:lex.hanviet};const r=x.reading;
   const meta=(r.text?'<span class="fs-card-reading" lang="ja">'+E(r.text)+'</span>':r.source?'<span class="fs-card-reading fs-reading-partial" lang="ja" title="Chú âm từng chữ từ nguồn, chưa xác định toàn bộ cách đọc">'+E(r.source)+'</span>':'')+(hv.text?'<span class="fs-hanviet" title="'+E(hv.kind==='source'?'Âm Hán Việt theo tài liệu':hv.kind==='partial'?'Tài liệu hoặc từ điển chỉ có âm một phần':'Âm Hán Việt theo từng chữ Kanji')+'">'+(hv.kind==='partial'?'Hán Việt (một phần)':'Hán Việt')+': <strong>'+E(hv.text)+'</strong></span>':'');
   const before=answer;let content='';
   for(let i=0;i<x.body.length;i++){
@@ -58,7 +58,7 @@ function renderItems(parts,doc,lesson){
    }
    content+=item(k,t)
   }
-  return '<section class="fs-vocab-card'+(before?' fs-answer':'')+'"><div class="fs-card-main"><div class="fs-card-term"><span lang="ja">'+E(x.term)+'</span>'+say()+'</div>'+(meta?'<div class="fs-card-meta">'+meta+'</div>':'')+'<p class="fs-card-meaning">'+E(x.meaning)+'</p></div>'+(content?'<div class="fs-card-examples">'+content+'</div>':'')+'</section>'
+  return '<section class="fs-vocab-card'+(before?' fs-answer':'')+'"><div class="fs-card-main"><div class="fs-card-term"><span lang="ja">'+E(lex.term)+'</span>'+say()+'</div>'+(meta?'<div class="fs-card-meta">'+meta+'</div>':'')+window.AURORA_LEXICON.originHTML(x.term)+(lex.label?'<span class="aurora-lex-type">'+E(lex.label)+'</span>':'')+'<p class="fs-card-meaning">'+E(x.meaning)+'</p>'+(lex.note?'<p class="aurora-lex-related">'+E(lex.note)+'</p>':'')+(lex.related.length?'<p class="aurora-lex-related">Cùng nhóm: '+E(lex.related.join(' · '))+'</p>':'')+'</div>'+(content?'<div class="fs-card-examples">'+content+'</div>':'')+'</section>'
  }
  const structured=N.isStructured(doc)&&lesson!==doc.lessons[0];
  for(const p of parts){
