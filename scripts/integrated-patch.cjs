@@ -96,7 +96,7 @@ one("bjtWriteInk[key]=canvas.toDataURL('image/png');persist()})});","bjtWriteInk
 one("Object.keys(bjtWriteInk).filter(k=>k.startsWith(id+'|')).forEach","window.AURORA_WRITE_CHECK?.clearPrefix('bjt:'+id+'|');Object.keys(bjtWriteInk).filter(k=>k.startsWith(id+'|')).forEach");
 html=html.split("Viết bằng bút XP-PEN; dừng 2 giây để tự nhận dạng và thay nét bằng một kết quả.").join("Viết vào ô bất kỳ, dừng khoảng 2 giây để chấm. Có thể nhập hoặc sửa chữ ở cột CHECK.");
 one('</body>','<style id="aurora-write-check-css">'+read('write-check.css')+'</style>'+embed('aurora-write-check-core',read('write-check-core.js'))+embed('aurora-write-check',read('write-check.js'))+'</body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'23.1-write-check-20261227');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'23.2-write-partial-20261227');
 return html;
 }
 module.exports=integrateHTML;
