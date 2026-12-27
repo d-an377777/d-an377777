@@ -19,3 +19,4 @@ body.theme-light #auroraPenDock #auroraReviewPick{background:#f3eedc!important;c
  body:has(#fullStudyView:not([hidden]) #fsReader) #auroraReviewPick{right:calc(100% + 10px)!important}
  #pickedReviewDialog .pr-body{padding:12px}#pickedReviewDialog .pr-top{padding:12px}#pickedReviewDialog .pr-top h2{font-size:20px}
 }
+.pr-write-errors{padding:10px 12px;border-left:3px solid #c98572;background:#b8684714;border-radius:8px;margin:8px 0;font-size:13px}.pr-write-errors p{margin:6px 0}.pr-write-errors p span{color:#c66b59;overflow-wrap:anywhere}
