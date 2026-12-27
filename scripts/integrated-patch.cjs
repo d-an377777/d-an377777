@@ -99,7 +99,7 @@ one('</body>','<style id="aurora-write-check-css">'+read('write-check.css')+'</s
 one("const content=ish||show?","const content=field==='hanviet'&&(!ans||ans==='—'||ans==='-')?'<span class=\"write-no-hv\">—</span>':ish||show?");
 one("hanviet:item.hanviet==='—'?'':item.hanviet","hanviet:window.AURORA_LEXICON?.meta(item.kanji,window.AURORA_HANVIET(item.kanji,item.hanviet))?.hanviet||window.AURORA_HANVIET(item.kanji,item.hanviet)||item.hanviet||''");
 one("${show?`<span lang=\"ja\">${esc(value)}</span>`:canvas(id,field)}","${field==='hanviet'&&(!value||value==='—'||value==='-')?'<span class=\"write-no-hv\">—</span>':show?`<span lang=\"ja\">${esc(value)}</span>`:canvas(id,field)}");
-html=html.replace(/20\.61-private-n1-link-20261220/g,'23.4-write-review-20261228');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'23.5-game-cycle-20261228');
 return html;
 }
 module.exports=integrateHTML;
