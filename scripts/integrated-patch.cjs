@@ -94,9 +94,9 @@ one("const vocabCols=[['STT','no'],['KANJI','kanji'],['HÁN VIỆT','hanviet'],[
 one("if(field==='no')return `<td class=\"write-no\">${from+j+1}</td>`;const value=source","if(field==='no')return `<td class=\"write-no\">${from+j+1}</td>`;if(field==='check')return '<td class=\"write-check-cell\"></td>';const value=source");
 one("bjtWriteInk[key]=canvas.toDataURL('image/png');persist()})});","bjtWriteInk[key]=canvas.toDataURL('image/png');persist()})});const writeItems=new Map(slice.map((item,j)=>[rowId(item,from+j),item]));window.AURORA_WRITE_CHECK?.mount(document.querySelector('#bjtMain .bjt-write-table table'),c=>source(writeItems.get(c.dataset.writeId),c.dataset.writeField),c=>'bjt:'+c.dataset.writeId+'|'+c.dataset.writeField,c=>!!bjtWriteInk[c.dataset.writeId+'|'+c.dataset.writeField]);");
 one("Object.keys(bjtWriteInk).filter(k=>k.startsWith(id+'|')).forEach","window.AURORA_WRITE_CHECK?.clearPrefix('bjt:'+id+'|');Object.keys(bjtWriteInk).filter(k=>k.startsWith(id+'|')).forEach");
-html=html.split("Viết bằng bút XP-PEN; dừng 2 giây để tự nhận dạng và thay nét bằng một kết quả.").join("Viết vào ô bất kỳ, dừng khoảng 2 giây để chấm. Có thể nhập hoặc sửa chữ ở cột CHECK.");
+html=html.split("Viết bằng bút XP-PEN; dừng 2 giây để tự nhận dạng và thay nét bằng một kết quả.").join("Viết vào ô bất kỳ, dừng khoảng 2 giây. Cột CHECK tự nhận dạng và chấm riêng từng ô theo dữ liệu bài học.");
 one('</body>','<style id="aurora-write-check-css">'+read('write-check.css')+'</style>'+embed('aurora-write-check-core',read('write-check-core.js'))+embed('aurora-write-check',read('write-check.js'))+'</body>');
-html=html.replace(/20\.61-private-n1-link-20261220/g,'23.2-write-partial-20261227');
+html=html.replace(/20\.61-private-n1-link-20261220/g,'23.3-auto-write-check-20261228');
 return html;
 }
 module.exports=integrateHTML;
